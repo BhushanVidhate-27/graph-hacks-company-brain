@@ -1,73 +1,31 @@
+# Development stack. Run: docker compose up --build
+# Open http://localhost:8080. No demo seed is loaded into customer graphs.
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql://helio:helio-dev-only@postgres:5432/helio
+  FALKORDB_HOST: falkordb
+  FALKORDB_PORT: "6379"
+  FALKORDB_PASSWORD: ""
+  FALKORDB_USERNAME: ""
+  FALKORDB_SSL: "false"
+  FALKORDB_GRAPH: helio
+  USE_MOCK: "0"
+  HELIO_ENV: development
+  HELIO_REQUIRE_AUTH: "1"
+  HELIO_APP_URL: http://localhost:8080
+  HELIO_ALLOW_SERVER_STORAGE: "1"
+  HELIO_OBJECT_STORAGE_DIR: /srv/object-storage
+  HELIO_CREDENTIAL_KEYS: ${HELIO_CREDENTIAL_KEYS:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+
 services:
-  backend:
-    build:
-      context: .
-      dockerfile: Dockerfile.backend
-    container_name: helio-backend
-    restart: unless-stopped
-    ports:
-      - "8080:8080"
-    environment:
-      - GITHUB_OWNER=${GITHUB_OWNER}
-      - GITHUB_REPO=${GITHUB_REPO}
-      - GITHUB_TOKEN=${GITHUB_TOKEN}
-      - FALKORDB_HOST=falkordb
-      - FALKORDB_PORT=6379
-      - FALKORDB_SSL=false
-      - FALKORDB_GRAPH=helio
-      - USE_MOCK=0
-      # Commercial state lives on the bind-mounted repo, so accounts survive a
-      # container restart. deploy/docker-compose.yml uses a named volume.
-      - HELIO_DB_PATH=/app/data/helio.db
-      - HELIO_REQUIRE_AUTH=${HELIO_REQUIRE_AUTH:-0}
-      - ANON_DAILY_LIMIT=${ANON_DAILY_LIMIT:-100}
-      - HELIO_TRUST_PROXY=${HELIO_TRUST_PROXY:-0}
-      - HELIO_APP_URL=${HELIO_APP_URL:-http://localhost:8080}
-      - HELIO_ALLOW_LOCAL_BILLING=${HELIO_ALLOW_LOCAL_BILLING:-0}
-      - STRIPE_MODE=${STRIPE_MODE:-local}
-      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
-      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
-      - STRIPE_PRICE_STARTER=${STRIPE_PRICE_STARTER}
-      - STRIPE_PRICE_PROFESSIONAL=${STRIPE_PRICE_PROFESSIONAL}
-      # Legacy names kept so an older .env still works.
-      - STRIPE_PRICE_PRO=${STRIPE_PRICE_PRO}
-      - STRIPE_PRICE_FREE=${STRIPE_PRICE_FREE}
-      - NEXT_PUBLIC_HELIO_PRICE_ID=${NEXT_PUBLIC_HELIO_PRICE_ID}
-    volumes:
-      - .:/app
-    working_dir: /app
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
-
-  falkordb:
-    image: falkordb/falkordb:latest
-    container_name: helio-falkordb
-    restart: unless-stopped
-    command: ["falkordb", "--save", "900", "1", "--appendonly", "yes", "--dir", "/data", "--appendfsync", "always"]
-    ports:
-      - "6379:6379"
-    volumes:
-      - helio-falkordb:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "GRAPH.QUERY", "g", "RETURN 1 AS ok"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
-
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: helio-postgres
     environment:
       POSTGRES_DB: helio
       POSTGRES_USER: helio
-      POSTGRES_PASSWORD: helio
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: helio-dev-only
     volumes:
       - helio-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -75,20 +33,63 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
-      start_period: 5s
-
-  frontend:
-    build:
-      context: front
-      dockerfile: Dockerfile
-    container_name: helio-frontend
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+
+  falkordb:
+    image: ${FALKORDB_IMAGE:-falkordb/falkordb:latest}
     environment:
-      - NODE_ENV=production
-      - NEXT_PUBLIC_HELIO_API=${NEXT_PUBLIC_HELIO_API:-http://localhost:8080}
-      - CORS_ALLOW_ORIGINS=${CORS_ALLOW_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      REDIS_ARGS: "--appendonly yes --dir /data"
+    volumes:
+      - helio-falkordb:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    environment: *backend-env
+    command: ["python", "scripts/migrate_db.py"]
+    healthcheck:
+      disable: true
     depends_on:
-      backend:
+      postgres:
         condition: service_healthy
+    restart: "no"
+
+  backend:
+    build: .
+    environment: *backend-env
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - helio-objects:/srv/object-storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      falkordb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  graph-sync:
+    build: .
+    environment: *backend-env
+    command: ["python", "-m", "app.graph_sync", "--watch", "--limit", "50", "--interval", "5"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.path.getmtime('/tmp/helio-graph-sync.heartbeat') < 60"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      falkordb:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  helio-postgres:
+  helio-falkordb:
+  helio-objects:
