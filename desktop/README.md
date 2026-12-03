@@ -8,11 +8,11 @@ Create a local account on first use; it is separate from any hosted Helio accoun
 
 The launcher bundles the selected `helio-front/.output/public` website and
 application. The launcher and backend do not depend on its visual design.
-An Apple Silicon development build is available locally under
-`desktop/dist/Helio.app` and `desktop/dist/Helio-mac-arm64.zip`. It has not been
-signed with a Developer ID or notarized. A Windows executable has not been
-built on this Mac; the manual `Build desktop apps` GitHub Actions workflow
-builds each platform on its own runner after these changes are pushed.
+The previous unsigned Apple Silicon development build was moved to the external
+recovery copy during repository cleanup. Rebuild from the maintained frontend
+using the commands below; no signed/notarized installer is shipped in source.
+A Windows executable has not been verified on this Mac. The manual `Build
+desktop apps` GitHub Actions workflow builds each platform on its own runner.
 
 ## Run from source
 

@@ -1,78 +1,42 @@
-# Keep the build context small and the image reproducible.
-# Without this the local .venv (hundreds of MB, platform-specific) is copied
-# into the image and can shadow the installed packages.
+# Rebuilt dependencies and generated output.
+.git/
 .venv/
 venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
+env/
+**/node_modules/
+**/__pycache__/
+**/*.pyc
+**/.output/
+**/dist/
+**/dist-ssr/
+**/.tanstack/
+**/.wrangler/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.agents/
+**/.DS_Store
 
-# Secrets. The image reads these from env_file at RUNTIME, never baked in.
+# Secrets and local operational state never enter the build context.
 .env
 .env.*
 !.env.example
-
-# Git and macOS noise
-.git/
-.gitignore
-.DS_Store
-Thumbs.db
-
-# Planning docs and notebooks — not needed to run the app
-*.md
-!README.md
-.ipynb_checkpoints/
-
-# front/ is built by the `site` stage, so its dependencies and artifacts must
-# not enter the build context. node_modules alone is several hundred MB and the
-# host copy is platform-specific; shipping it also risks the builder stage
-# resolving it instead of installing a clean tree.
-front/node_modules/
-front/.next/
-front/out/
-front/.husky/
-front/.playwright-mcp/
-front/artifacts/
-front/temp/
-frontend/node_modules/
-frontend/dist/
-frontend/dist-ssr/
-helio-front/node_modules/
-helio-front/.output/
-helio-front/.tanstack/
-helio-front/.wrangler/
-helio-front/.agents/
-helio-front/frontends/
-helio-front/new-era.mp4
-helio-front/rotating-ring.mp4
-me/
-desktop/dist/
-desktop/build/
 deploy/.env
+data/
+.freebuff/
+.opencode/
+.playwright-mcp/
+AuditReports/
 
-# TanStack Start app (`final front saas`) — dependencies and build output are
-# produced inside the `site` stage, never copied from the host.
-final front saas/node_modules/
-final front saas/.output/
-final front saas/.tanstack/
-final front saas/.wrangler/
-final front saas/.git/
-final front saas/frontends/
+# Only helio-front is built.
+frontend/
+me/
+site/
+desktop/build/
+desktop/dist/
 
-# Per-agent instruction folders that ship with the frontend template. They are
-# committed so a teammate's editor config travels with the tree, but they have
-# no business inside the image.
-front/.claude/
-front/.codex/
-front/.cursor/
-front/.continue/
-front/.gemini/
-front/.opencode/
-front/.roo/
-front/.windsurf/
-front/.cline/
-front/.augment/
-front/.amazonq/
-front/.kiro/
+# Documentation and development-only material.
+docs/
+tests/
+*.md
+*.zip

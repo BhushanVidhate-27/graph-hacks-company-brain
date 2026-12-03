@@ -1,60 +1,41 @@
-# Helio — Company Brain
+# Helio frontend
 
-Frontend for **Helio**, a centralized, intelligent company memory: a shared, continuously updated knowledge base that helps teams and AI tools work from the same trusted context.
+The maintained React/TanStack website and signed-in application. API requests
+share the FastAPI origin in deployment.
 
-## Pages
-
-- `/` — Home
-- `/features` — Full product capabilities grouped by user outcomes
-- `/how-it-works` — How Helio connects, understands, remembers, and answers
-- `/brains` — Personal, Company, and Agent brains
-- `/sources` — Knowledge sources and AI consumers/integrations
-- `/pricing` — Plans and packaging
-- `/compare` — Helio vs generic RAG chatbots
-- `/testimonials` — Customer stories and social proof
-- `/trust` — Evidence-backed, cited, and permission-aware answers
-- `/security` — Security practices and transparency
-- `/status` — Service status, incidents, uptime, and maintenance
-- `/about` — Company story, mission, team, and milestones
-- `/team` — Team members, culture, and areas
-- `/careers` — Open roles, benefits, and locations
-- `/press` — Press/media resources and brand assets
-- `/contact` — Contact methods and form
-- `/event` — Event details, agenda, speakers, and registration
-- `/affiliates` — Affiliate/partner program
-- `/coming-soon` — Launch interest and email capture
-- `/waitlist` — Waitlist signup, position, and referrals
-- `/billing` — Billing and subscription management (demo UI)
-- `/cart` — Cart and checkout flow (demo UI)
-- `/search` — Site/resource search results
-- `/blog` — Blog listing with search, tags, and pagination
-- `/blog-post` — Blog post template with sharing, related posts, and comments
-- `/faq` — Frequently asked questions
-- `/login` — Login page
-- `/signup` — Sign-up page
-- `/landing` — Campaign landing page
-- `/privacy` — Privacy policy, terms, cookie policy, and legal contact
-- `/access` — Early access request
-
-## Development
-
-Requires Node.js and [Bun](https://bun.sh/) (or npm).
+Use Node.js 22+ and npm. From this directory:
 
 ```sh
-bun install
-bun run dev
+npm ci
+npm run dev
 ```
 
-## Scripts
+Development API requests proxy to `HELIO_DEV_API_TARGET`, defaulting to
+`http://127.0.0.1:8081`. Run the backend separately or use root Docker Compose.
 
-- `bun run dev` — start dev server
-- `bun run build` — production build
-- `bun run lint` — lint
-- `bun run test` — run tests
+## Build and verify
 
-## Built with
+```sh
+npm run build
+npx tsc --noEmit
+npm test
+```
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+The root Dockerfile and desktop launcher serve `.output/public/_shell.html`
+and the hashed assets. A separate Node server is not required.
+
+## Routes and assets
+
+Public pages retain the approved black/red layout and the directory at
+`/pages`. Account services include `/workspace`, `/account`, `/team-settings`,
+`/billing` and `/pay`; signup, login, password reset and invite acceptance
+use the real API. Payment return pages require server confirmation.
+
+Canonical assets are `public/media/brain.glb`, `brain.svg`, and
+`rotating-ring.mp4`. Logo/favicon PNGs are intentional brand assets.
+The optional `scripts/prepare-brain.mjs` accepts an original point-cloud
+directory explicitly; the build needs no retired frontend folder.
+
+Browser checks are `scripts/verify-app.mjs` and `scripts/verify-ui.mjs`.
+Older informational templates still need the content review in the
+[project handbook](../docs/HELIO-PROJECT-HANDBOOK.md).

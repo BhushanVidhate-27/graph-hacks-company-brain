@@ -13,7 +13,9 @@
 | Visual behavior browser flow | Pass: original hero, shared brain, vertical upward-opening glow slider, zero-opacity pause/resume, lazy borderless ring video, context-menu prevention and reduced motion |
 | Production Compose configuration | Validates with synthetic local environment values; no public deployment performed |
 | Real payment, SMTP and bucket services | Not verified with production credentials; no actual charges/emails sent during tests |
-| Public release / signed desktop installer | Not completed by these local changes |
+| Public frontend release | Verified live on Render on 2026-12-03; mock/SQLite service configuration remains |
+| Signed desktop installer | Not released; previous unsigned local artifacts archived outside the repo |
+| GitHub CI, Dec 3 release | Backend, frontend and Linux Docker build pass for revision 42642cd; see the cleanup/release record |
 
 Use actual logs/revision references for a release. Avoid copying a historical
 pass onto an untested new change. The integration scripts use disposable/local

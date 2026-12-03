@@ -1,8 +1,9 @@
 # Helio operating handbook
 
-Reviewed: 2026-12-02. This is the documentation source prepared for publication
-to Notion. It describes the repository, not a claim that a public deployment is
-live. No production credentials or customer documents belong in this handbook.
+Reviewed: 2026-12-03. This is the documentation source prepared for publication
+to Notion. The current frontend is live on Render; production database and
+operational launch gates remain. See [the release record](../repository-cleanup.md).
+No production credentials or customer documents belong in this handbook.
 
 ## Start here
 

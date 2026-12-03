@@ -10,7 +10,7 @@ was added to close it.
 
 The exercise matters because the README positions Helio *against* enterprise
 search and *alongside* Microsoft Graph: "M365 already holds people, files,
-meetings and org data; Copilot sits on top" (see `research.md` §8). If our
+meetings and org data; Copilot sits on top" (see `docs/archive/research.md` §8). If our
 agent cannot answer the questions Graph answers out of the box, the positioning
 is just a claim.
 

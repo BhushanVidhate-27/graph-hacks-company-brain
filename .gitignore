@@ -8,6 +8,10 @@ __pycache__/
 data/helio.db
 data/helio.db-wal
 data/helio.db-shm
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+/data/uploads/
 
 # Uploaded objects are runtime state, not fixtures.
 data/object-storage/
@@ -52,3 +56,5 @@ dist/
 
 # Local agent packages are editor tooling, not application source.
 .agents/
+.freebuff/
+AuditReports/

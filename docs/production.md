@@ -5,7 +5,8 @@ the production source of truth; FalkorDB is a rebuildable graph projection.
 There was no existing database to migrate or connect in this project.
 
 The selected frontend is `helio-front/`. Docker and desktop packaging use its
-`.output/public` SPA build; `/frontend` and `/me` remain references. Run
+`.output/public` SPA build. The retired `/frontend` and `/me` folders were
+removed after live replacement verification on 2026-12-03. Run
 `npm ci` and `npm run build` in `helio-front/`. For Vite-only development the
 API proxy defaults to `http://127.0.0.1:8081`; override `HELIO_DEV_API_TARGET`
 when necessary. The [operating handbook](handbook/README.md) records features,

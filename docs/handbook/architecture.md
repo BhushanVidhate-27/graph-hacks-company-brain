@@ -36,8 +36,8 @@
 - Use user-owned bucket application keys, never provider login credentials.
   Helio does not create free provider accounts on behalf of users or guarantee
   that usage remains free.
-- Preserve `/helio-front` as the selected UI. `/frontend` and `/me` are reference
-  implementations; avoid parallel product changes across all three.
+- Preserve `/helio-front` as the sole frontend. Retired `/frontend` and `/me`
+  source has a recovery copy outside the repository; do not recreate parallel apps.
 - The brain is a native WebGL rendering of the existing asset, with reduced
   motion/fallback behavior. The footer uses `/media/rotating-ring.mp4`.
 - Keep provider secrets on the backend and use same-origin browser API calls.

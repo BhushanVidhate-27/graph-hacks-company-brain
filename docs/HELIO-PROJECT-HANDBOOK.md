@@ -1,13 +1,14 @@
 # Helio — Complete Project Handbook
 
-Prepared 2026-12-02 from the working repository and this development session.
+Prepared 2026-12-02; updated 2026-12-03 after repository consolidation and live
+Render frontend verification.
 This is the single-file handoff for product, engineering, launch and maintenance.
 It contains no production credentials or customer documents.
 
-**Current state:** production-oriented implementation with local verification.
-A public production release, live payment validation, signed desktop releases
-and Notion publication have not been completed. No readiness percentage is
-assigned without evidence.
+**Current state:** the maintained frontend is deployed and verified on Render.
+The service still uses mock mode and SQLite; production database durability,
+live payment validation, signed desktop releases and Notion publication remain
+outstanding. No readiness percentage is assigned without evidence.
 
 ## Contents
 
@@ -57,22 +58,25 @@ or a claim that every pre-existing file was created during this session.
 | 20 — Launch planning | Requested a good-additions/change list from general SaaS advice | Created Helio-specific beta/paid-launch/later backlog with acceptance criteria; kept existing stack |
 | 21 — Documentation request | Add Notion MCP and maintain all docs, features and plans there | Notion connector discovered and offered; installation/sign-in not confirmed; prepared versioned handbook for publication |
 | 22 — Final handoff request | One file with complete timeline, function/features and future plan | This master file consolidates the handbook, current route inventory and public module function index |
+| 23 — Render replacement, Dec 3 | Check service srv-db9l2uom7kps73dq32q0 and replace the old website | Refreshed access to the owning account; deployed revision 42642cd as dep-dc8fg4vf3r2c73ep32r0; verified public routes, auth boundary, asset hashes and browser behavior |
+| 24 — Repository cleanup, Dec 3 | Keep the approved frontend and remove other versions | Removed frontend/ and me/ after live verification; archived historical notes; retired duplicate assets, unused visual experiments and obsolete scripts; preserved backend/data/tests and an external recovery copy |
 
 ### Preserved product choices
 
 - Three brain types, each with explicit permissions and storage explanation.
 - User-owned originals in hosted buckets; local data in device mode.
 - Existing React/TanStack + Python/FastAPI stack; no unnecessary framework rewrite.
-- /helio-front is the maintained product UI. /frontend and /me remain references.
+- /helio-front is the sole maintained frontend; retired versions have an external recovery copy.
 - Original selected layout, red palette, real brain asset, borderless red ring footer.
 - Keep private knowledge out of analytics/error payloads and project documentation.
 - No promise that cloud storage, model calls or all production operations remain free.
 
 ## Product and operating handbook
 
-Reviewed: 2026-12-02. This is the documentation source prepared for publication
-to Notion. It describes the repository, not a claim that a public deployment is
-live. No production credentials or customer documents belong in this handbook.
+Reviewed: 2026-12-03. This is the documentation source prepared for publication
+to Notion. The current frontend is live on Render; production database and
+operational launch gates remain. See [the release record](repository-cleanup.md).
+No production credentials or customer documents belong in this handbook.
 
 ### Start here
 
@@ -290,8 +294,8 @@ do not take priority over the first successful customer workflow.
 - Use user-owned bucket application keys, never provider login credentials.
   Helio does not create free provider accounts on behalf of users or guarantee
   that usage remains free.
-- Preserve `/helio-front` as the selected UI. `/frontend` and `/me` are reference
-  implementations; avoid parallel product changes across all three.
+- Preserve `/helio-front` as the sole frontend. Retired `/frontend` and `/me`
+  source has a recovery copy outside the repository; do not recreate parallel apps.
 - The brain is a native WebGL rendering of the existing asset, with reduced
   motion/fallback behavior. The footer uses `/media/rotating-ring.mp4`.
 - Keep provider secrets on the backend and use same-origin browser API calls.
@@ -596,7 +600,9 @@ database URLs with passwords, production logs or customer documents into docs.
 | Visual behavior browser flow | Pass: original hero, shared brain, vertical upward-opening glow slider, zero-opacity pause/resume, lazy borderless ring video, context-menu prevention and reduced motion |
 | Production Compose configuration | Validates with synthetic local environment values; no public deployment performed |
 | Real payment, SMTP and bucket services | Not verified with production credentials; no actual charges/emails sent during tests |
-| Public release / signed desktop installer | Not completed by these local changes |
+| Public frontend release | Verified live on Render on 2026-12-03; mock/SQLite service configuration remains |
+| Signed desktop installer | Not released; previous unsigned local artifacts archived outside the repo |
+| GitHub CI, Dec 3 release | Backend, frontend and Linux Docker build pass for revision 42642cd; see the cleanup/release record |
 
 Use actual logs/revision references for a release. Avoid copying a historical
 pass onto an untested new change. The integration scripts use disposable/local
@@ -1281,9 +1287,10 @@ Once connected, publish a private “Helio — Product & Operations” hub with 
 handbook pages, Tasks and Incidents structure. Keep this file as a portable
 handoff; update the versioned section files alongside code changes.
 
-**Repository:** changes remain in the working tree; this handoff does not claim
-a commit, push, deployment or signed desktop release. Review existing unrelated
-changes before preparing a release commit.
+**Repository:** the current frontend and integrated API were committed and
+pushed, and the frontend replacement was verified live on 2026-12-03. See
+[the cleanup/release record](repository-cleanup.md) for recovery and deployment
+details. This is not a claim of completed paid-launch gates or signed installers.
 
 **Source files:** `docs/handbook/`, `docs/production.md`,
 `docs/database-architecture.md`, `desktop/README.md`.
