@@ -7,16 +7,16 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/careers")({
   head: () => ({
     meta: [
-      { title: "Careers — Work at Helio" },
+      { title: "Careers — Work at Mapple" },
       {
         name: "description",
         content:
-          "Explore careers at Helio: our story, benefits, teams, locations, and open roles building the company brain.",
+          "Explore careers at Mapple: our story, benefits, teams, locations, and open roles building the company brain.",
       },
-      { property: "og:title", content: "Careers at Helio" },
+      { property: "og:title", content: "Careers at Mapple" },
       {
         property: "og:description",
-        content: "Join Helio and help teams and AI tools work from trusted company knowledge.",
+        content: "Join Mapple and help teams and AI tools work from trusted company knowledge.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -82,12 +82,12 @@ function Careers() {
             <p className="eyebrow">Company story</p>
             <h2 className="display mt-4 text-3xl text-foreground">Why we started</h2>
             <p className="mt-4 text-[16px] leading-relaxed text-muted-foreground">
-              Helio began with a simple frustration: companies create enormous amounts of knowledge,
+              Mapple began with a simple frustration: companies create enormous amounts of knowledge,
               but it ends up scattered across tools, threads, and people’s memories. Teams waste
               time searching, and AI tools answer without full, reliable context.
             </p>
             <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">
-              We’re building Helio to change that — a shared, continuously updated knowledge layer
+              We’re building Mapple to change that — a shared, continuously updated knowledge layer
               that understands relationships, remembers changes, and delivers answers you can trace
               to sources. The motivation isn’t just better search; it’s giving organizations a
               memory they can trust.

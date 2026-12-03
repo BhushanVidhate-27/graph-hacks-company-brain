@@ -34,7 +34,7 @@ centered.forEach((p, i) => {
 });
 const binary = Buffer.concat([positions, colors]);
 const document = {
-  asset: { version: '2.0', generator: 'Helio source point-cloud optimization' },
+  asset: { version: '2.0', generator: 'Mapple source point-cloud optimization' },
   scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
   meshes: [{ primitives: [{ mode: 0, attributes: { POSITION: 0, COLOR_0: 1 } }] }],
   buffers: [{ byteLength: binary.length }],

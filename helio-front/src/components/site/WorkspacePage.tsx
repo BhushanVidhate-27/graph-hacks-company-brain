@@ -495,7 +495,7 @@ function StorageSettings({ brain }: { brain: Brain }) {
         </p>
       ) : providers.data?.local_mode ? (
         <p className="notice">
-          This backend runs in device mode. Originals are stored on the device running Helio. Cloud
+          This backend runs in device mode. Originals are stored on the device running Mapple. Cloud
           connections are available on a configured hosted deployment.
         </p>
       ) : !providers.data?.cloud_connections_enabled ? (
@@ -546,7 +546,7 @@ function StorageSettings({ brain }: { brain: Brain }) {
               <input name="secret_access_key" type="password" required autoComplete="off" />
             </label>
             <p className="form-help">
-              Helio verifies a write, read and delete before saving the encrypted credentials.
+              Mapple verifies a write, read and delete before saving the encrypted credentials.
               Existing documents are not moved.
             </p>
             <button className="button primary" disabled={busy}>

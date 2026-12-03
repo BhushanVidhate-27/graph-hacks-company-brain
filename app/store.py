@@ -1,4 +1,4 @@
-"""app/store.py - durable commercial state for Helio.
+"""app/store.py - durable commercial state for Mapple.
 
 Backed by Postgres when DATABASE_URL is set, otherwise SQLite (HELIO_DB_PATH,
 default data/helio.db). Schema/migrations are handled by app.db.
@@ -1002,11 +1002,11 @@ def list_import_runs(account_id: str, limit: int = 20) -> list[dict[str, Any]]:
 # --------------------------------------------------------------------------- #
 
 ONBOARDING_STEP_DEFS = [
-    {"id": "account_created", "title": "Create your workspace", "description": "Done — your Helio account and workspace are ready. Sign in any time with the same email and password."},
+    {"id": "account_created", "title": "Create your workspace", "description": "Done — your Mapple account and workspace are ready. Sign in any time with the same email and password."},
     {"id": "plan_activated", "title": "Confirm your plan", "description": "Stay on Free (50 questions/mo, no card) or start a 14-day trial of Starter/Professional. Go to Plans → Choose a pack. You can change or cancel anytime in Account → Manage billing."},
-    {"id": "source_connected", "title": "Connect a data source", "description": "In the console, open Integrations and connect GitHub (Starter+), Slack, Jira or a CSV upload. Read-only access — Helio never writes back to your tools."},
-    {"id": "import_completed", "title": "Run your first import", "description": "After connecting, press Run import on the source. Helio extracts ownership, dependencies and decisions into your graph and shows a provenance trail for every fact."},
-    {"id": "first_question", "title": "Ask your first question", "description": "Open the Helio agent and ask: Who owns payments? What breaks if payments-gateway dies? Every answer shows the graph path — nodes, edges and dates. If it does not know, it says so."},
+    {"id": "source_connected", "title": "Connect a data source", "description": "In the console, open Integrations and connect GitHub (Starter+), Slack, Jira or a CSV upload. Read-only access — Mapple never writes back to your tools."},
+    {"id": "import_completed", "title": "Run your first import", "description": "After connecting, press Run import on the source. Mapple extracts ownership, dependencies and decisions into your graph and shows a provenance trail for every fact."},
+    {"id": "first_question", "title": "Ask your first question", "description": "Open the Mapple agent and ask: Who owns payments? What breaks if payments-gateway dies? Every answer shows the graph path — nodes, edges and dates. If it does not know, it says so."},
 ]
 
 

@@ -16,13 +16,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/security")({
   head: () => ({
     meta: [
-      { title: "Security — How Helio protects company knowledge" },
+      { title: "Security — How Mapple protects company knowledge" },
       {
         name: "description",
         content:
-          "How Helio approaches encryption, data residency, access controls, vulnerability disclosure, incident transparency, and security assessments.",
+          "How Mapple approaches encryption, data residency, access controls, vulnerability disclosure, incident transparency, and security assessments.",
       },
-      { property: "og:title", content: "Helio Security" },
+      { property: "og:title", content: "Mapple Security" },
       {
         property: "og:description",
         content:
@@ -39,32 +39,32 @@ const items = [
   {
     icon: ShieldCheck,
     title: "Certifications and compliance",
-    body: "Helio is in early access and does not yet claim SOC 2, ISO 27001, GDPR, or HIPAA certifications. As the platform matures, we plan to pursue independent audits and certifications appropriate to customer needs and clearly document what each certification covers.",
+    body: "Mapple is in early access and does not yet claim SOC 2, ISO 27001, GDPR, or HIPAA certifications. As the platform matures, we plan to pursue independent audits and certifications appropriate to customer needs and clearly document what each certification covers.",
     note: "Status: not yet certified — roadmap and scope will be published as programs begin.",
   },
   {
     icon: LockKeyhole,
     title: "Data encryption",
-    body: "Customer data is protected in transit using TLS for connections between clients, integrations, and Helio services. Data stored by Helio is encrypted at rest using industry-standard encryption provided by our infrastructure and database platforms, with keys managed by the underlying cloud providers.",
+    body: "Customer data is protected in transit using TLS for connections between clients, integrations, and Mapple services. Data stored by Mapple is encrypted at rest using industry-standard encryption provided by our infrastructure and database platforms, with keys managed by the underlying cloud providers.",
     note: "Plain language: information is scrambled while moving over the network and while stored on disk.",
   },
   {
     icon: Globe,
     title: "Data residency",
-    body: "Helio is designed to keep customer knowledge isolated per tenant. During early access, data is processed and stored in our primary hosted regions; specific residency locations and regional hosting options will be documented as they become available for Business and enterprise customers.",
+    body: "Mapple is designed to keep customer knowledge isolated per tenant. During early access, data is processed and stored in our primary hosted regions; specific residency locations and regional hosting options will be documented as they become available for Business and enterprise customers.",
     note: "Regional options: planned — details will be shared before production onboarding where required.",
   },
   {
     icon: Users,
     title: "Access controls",
-    body: "Access to customer data is limited to authorized personnel who need it to operate, support, or secure the service. Helio is built around strict multi-tenant separation, role-based access, and permission-aware answers so people and connected AI tools only see knowledge they are allowed to access.",
+    body: "Access to customer data is limited to authorized personnel who need it to operate, support, or secure the service. Mapple is built around strict multi-tenant separation, role-based access, and permission-aware answers so people and connected AI tools only see knowledge they are allowed to access.",
     note: "Controls include least-privilege access, authenticated service access, and tenant isolation by design.",
   },
   {
     icon: Bug,
     title: "Vulnerability disclosure",
     body: "We welcome responsible reports of potential security issues. If you discover a vulnerability, contact us with steps to reproduce and relevant details so we can investigate and remediate promptly. A formal responsible disclosure policy and dedicated security reporting channel will be published as we expand our security program.",
-    note: "Report issues: security@helio.example (placeholder during early access — use the access form to reach us).",
+    note: "Use the contact page to report an issue to Mapple. Include steps to reproduce and relevant details.",
   },
   {
     icon: History,
@@ -92,7 +92,7 @@ function Security() {
             <span className="text-solar-gradient">your company trusts.</span>
           </>
         }
-        sub="Helio is built to keep company memory private, permission-aware, and traceable — with clear security practices as we grow."
+        sub="Mapple is built to keep company memory private, permission-aware, and traceable — with clear security practices as we grow."
       />
 
       <section className="px-4 py-12">

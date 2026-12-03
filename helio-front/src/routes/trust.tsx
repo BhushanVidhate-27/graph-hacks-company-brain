@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/trust")({
   head: () => ({
     meta: [
-      { title: "Trust — Answers you can trace" },
+      { title: "Trust — Answers you can trace — Mapple" },
       {
         name: "description",
         content:
-          "Helio cites every source, flags conflicting or outdated information, and respects who is allowed to see what.",
+          "Mapple cites every source, flags conflicting or outdated information, and respects who is allowed to see what.",
       },
-      { property: "og:title", content: "Helio Trust — Answers you can trace" },
+      { property: "og:title", content: "Mapple Trust — Answers you can trace" },
       {
         property: "og:description",
         content: "Cited sources, surfaced conflicts, preserved permissions.",

@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { authDestination } from "@/lib/session";
 import { Eye, EyeOff } from "lucide-react";
-import { HelioMark } from "@/components/site/Logo";
+import { MappleMark } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,12 +11,12 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Log in — Helio" },
+      { title: "Log in — Mapple" },
       {
         name: "description",
-        content: "Log in to your Helio account to access your company brain.",
+        content: "Log in to your Mapple account to access your company brain.",
       },
-      { property: "og:title", content: "Log in to Helio" },
+      { property: "og:title", content: "Log in to Mapple" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -52,8 +52,8 @@ function Login() {
       <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[0.95fr_1.05fr]">
         <div className="glass rounded-[32px] p-8 sm:p-10">
           <Link to="/" className="inline-flex items-center gap-2">
-            <HelioMark className="size-7" />
-            <span className="display text-xl tracking-tight">Helio</span>
+            <MappleMark className="size-7" />
+            <span className="display text-xl tracking-tight">Mapple</span>
           </Link>
           <h1 className="display mt-8 text-4xl text-foreground">Log in</h1>
           <p className="mt-2 text-[15px] text-muted-foreground">
@@ -128,7 +128,7 @@ function Login() {
               Answers your AI tools can trust
             </h2>
             <p className="mt-3 text-[15px] text-muted-foreground">
-              Connect Helio via APIs/MCP so ChatGPT, Claude, Cursor, and agents work from the same
+              Connect Mapple via APIs/MCP so ChatGPT, Claude, Cursor, and agents work from the same
               verified company knowledge.
             </p>
             <Button asChild variant="glass" className="mt-5">

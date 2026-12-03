@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Terminal client for Helio company brain.
+"""Terminal client for Mapple company brain.
 
 Usage examples:
   python scripts/terminal_client.py init-account --email you@example.com --name "You" --workspace "My Brain" --password secret
@@ -187,7 +187,7 @@ def cmd_chat(args: argparse.Namespace) -> int:
     if not store.get_account(args.account):
         print(f"error: account not found: {args.account}", file=sys.stderr)
         return 2
-    print(f"Helio terminal client (account: {args.account})")
+    print(f"Mapple terminal client (account: {args.account})")
     print("Type a question, or /quit to exit.")
     while True:
         try:
@@ -216,13 +216,13 @@ def cmd_chat(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Helio terminal client (CLI)")
+    parser = argparse.ArgumentParser(description="Mapple terminal client (CLI)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("init-account", help="Create a local account/workspace")
     p_init.add_argument("--email", required=True)
     p_init.add_argument("--name", required=True)
-    p_init.add_argument("--workspace", default="Helio Workspace")
+    p_init.add_argument("--workspace", default="Mapple Workspace")
     p_init.add_argument("--password", required=True)
     p_init.set_defaults(func=cmd_init_account)
 

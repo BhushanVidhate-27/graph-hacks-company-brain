@@ -1,6 +1,6 @@
-"""app/github.py - GitHub issues and pull requests integration for Helio.
+"""app/github.py - GitHub issues and pull requests integration for Mapple.
 
-The rest of Helio answers questions about an internal company graph. This module
+The rest of Mapple answers questions about an internal company graph. This module
 covers the external side: it turns a connected GitHub repository into the same
 issue / pull-request objects the company brain can reason over.
 

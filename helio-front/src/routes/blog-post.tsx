@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 export const Route = createFileRoute("/blog-post")({
   head: () => ({
     meta: [
-      { title: "Why every company needs a brain — Helio Blog" },
+      { title: "Why every company needs a brain — Mapple Blog" },
       {
         name: "description",
         content:
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/blog-post")({
 
 const related = [
   {
-    title: "How Helio works: from scattered to connected",
+    title: "How Mapple works: from scattered to connected",
     to: "/how-it-works",
     desc: "Connect, understand, remember, and answer with sources.",
   },
@@ -60,7 +60,7 @@ function BlogPost() {
       await request("/api/contact", {
         name: "Journal updates request",
         email: address,
-        message: "Please contact me about Helio journal updates.",
+        message: "Please contact me about Mapple journal updates.",
       });
       setSubscribed(true);
       toast.success("Your updates request was delivered.");
@@ -110,7 +110,7 @@ function BlogPost() {
                   H
                 </span>
                 <span>
-                  <span className="block text-foreground">Helio Team</span>
+                  <span className="block text-foreground">Mapple Team</span>
                   <span className="block">Product & Research</span>
                 </span>
               </Link>
@@ -135,7 +135,7 @@ function BlogPost() {
           <Reveal className="mt-10 overflow-hidden rounded-[32px] glass">
             <img
               src="/media/brain.svg"
-              alt="The Helio anatomical brain point cloud"
+              alt="The Mapple anatomical brain point cloud"
               className="mask-radial mx-auto aspect-[4/3] w-full max-w-2xl object-contain mix-blend-screen"
             />
           </Reveal>
@@ -165,7 +165,7 @@ function BlogPost() {
               A brain for people and AI tools
             </h2>
             <p>
-              That’s the idea behind Helio: a centralized, continuously updated company brain. It
+              That’s the idea behind Mapple: a centralized, continuously updated company brain. It
               connects the tools you already use and provides the same trusted context to your team
               and to AI tools like ChatGPT, Claude, Cursor, and custom agents. Not another silo —
               knowledge infrastructure.
@@ -177,10 +177,10 @@ function BlogPost() {
           </Reveal>
 
           <Reveal className="glass mt-12 max-w-3xl rounded-[28px] p-6 sm:p-8">
-            <p className="eyebrow">From Helio</p>
+            <p className="eyebrow">From Mapple</p>
             <h3 className="display mt-3 text-3xl text-foreground">Give your company a memory</h3>
             <p className="mt-3 text-[15px] text-muted-foreground">
-              Helio connects your knowledge sources and delivers verified, source-backed answers to
+              Mapple connects your knowledge sources and delivers verified, source-backed answers to
               your team and AI tools.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -249,7 +249,7 @@ function BlogPost() {
               <Input
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Send feedback to Helio…"
+                placeholder="Send feedback to Mapple…"
                 className="h-11 rounded-xl border-glass-border bg-glass"
               />
               <Button type="submit" variant="glass" size="icon" aria-label="Send feedback">

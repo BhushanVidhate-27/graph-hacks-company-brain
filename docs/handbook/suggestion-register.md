@@ -1,7 +1,7 @@
 # Coverage of your SaaS launch suggestions
 
 Added 2026-12-02. This register maps both long suggestion lists you supplied to
-Helio's work. The earlier handbook covered the main priorities but did not
+Mapple's work. The earlier handbook covered the main priorities but did not
 explicitly enumerate every tool alternative, metric, launch channel or all 29
 release gates. This section closes that documentation gap.
 
@@ -13,7 +13,7 @@ been implemented.
 
 ## 1. Product, website and application
 
-| Your suggestion | Helio coverage / action |
+| Your suggestion | Mapple coverage / action |
 | --- | --- |
 | Define a tight MVP and one clear problem | First-source workflow: choose brain → add source → retrieve a passage → open its original. Validate time-to-value with real beta users |
 | Public website separate from actual app | Separate public routes from signed-in workspace/account/billing; same selected codebase and origin are acceptable |
@@ -43,7 +43,7 @@ replay should initially remain off on auth, billing and private knowledge
 screens. Masking, sensitive-data exclusion, retention and consent decisions
 precede enabling collection.
 
-| Event from your list | Helio definition / source |
+| Event from your list | Mapple definition / source |
 | --- | --- |
 | `landing_viewed` | Public landing view; avoid duplicate SPA route events |
 | `cta_clicked` | CTA identifier and public route; no document text |
@@ -58,7 +58,7 @@ precede enabling collection.
 | `subscription_cancelled` | Confirmed recurring cancellation; distinguish request and effective end |
 | `feedback_submitted` | Actual accepted/delivered feedback; never a fake success toast |
 
-Helio-specific events also include `brain_created` and `source_uploaded`.
+Mapple-specific events also include `brain_created` and `source_uploaded`.
 Alternative names from your second list map as follows: `signed_up` →
 `signup_completed`, `activated` / `used_core_feature` →
 `first_action_completed` / `feature_used`, `upgraded` →
@@ -67,7 +67,7 @@ customer. Do not emit duplicate event families for the same action.
 
 Funnel: visitor → CTA → signup → first source → first useful retrieval → paid.
 Track cohorts and retention, not only total events. Your 1,000 visitors / 20
-paid example is illustrative and is not Helio customer data.
+paid example is illustrative and is not Mapple customer data.
 
 ## 3. Founder/admin dashboard
 
@@ -90,7 +90,7 @@ The tools below were options in your supplied advice. Listing them records
 coverage, not a new procurement decision or verification of current pricing,
 free quotas, commercial terms or availability.
 
-| Category | Supplied options | Helio decision / action |
+| Category | Supplied options | Mapple decision / action |
 | --- | --- | --- |
 | Framework | React/Next.js, SvelteKit, Remix, Tailwind, shadcn/ui | Keep React/TanStack + TypeScript + Tailwind and existing components |
 | Backend | Node.js / Workers | Keep FastAPI; avoid a rewrite solely to match generic advice |
@@ -98,7 +98,7 @@ free quotas, commercial terms or availability.
 | Authentication | Supabase Auth, Better Auth, Clerk, Auth.js | Existing auth is implemented; assess managed identity/SSO on requirements rather than replacing it blindly |
 | Frontend/backend hosting | Cloudflare Pages/Workers, Render, Vercel | Container/Caddy deployment prepared; review selected provider reliability and commercial terms before purchase |
 | Domain / DNS / SSL | Cloudflare Registrar, Porkbun, Cloudflare | Domain ownership, DNS and real HTTPS issuance remain target-environment work |
-| Original files | Cloudflare R2; Helio also supports Backblaze B2 | Scoped user-owned bucket integration; no guaranteed free provider account creation |
+| Original files | Cloudflare R2; Mapple also supports Backblaze B2 | Scoped user-owned bucket integration; no guaranteed free provider account creation |
 | Transactional email | Resend, Loops, Postmark | Operator SMTP interface implemented; choose compatible delivery provider and verify sender domain |
 | CI/CD | GitHub Actions | Workflow exists; remote release run, secrets and release process still need verification |
 | Payments | Razorpay or Stripe | Both supported; choose one launch rail and exercise its full sandbox lifecycle |
@@ -157,7 +157,7 @@ alone enforce a money-denominated spend cap.
 | Email verification | Planned; do not label users verified yet |
 | Forgot password → reset | Implemented; real SMTP delivery pending |
 | Invitation | Implemented, with explicit copy-link fallback and truthful delivery state |
-| Purchase → receipt | Verify provider behavior; do not assume Helio sends it |
+| Purchase → receipt | Verify provider behavior; do not assume Mapple sends it |
 | Trial ending → reminder | Planned |
 | Payment failure → payment-method update | Planned dunning/provider lifecycle integration |
 | Cancellation → confirmation / optional feedback | Planned delivery and consent-aware follow-up |
@@ -197,7 +197,7 @@ A simple planning calculator can use: monthly revenue = subscription price ×
 paying customers; monthly cost = fixed expenses + per-customer cost × customers
 + actual gateway/other costs; surplus = revenue − cost. Include taxes, refunds,
 currency conversion and one-time costs separately as applicable. Your supplied
-calculator values are illustrative; no actual Helio profit has been measured.
+calculator values are illustrative; no actual Mapple profit has been measured.
 
 ## 11. Launch and distribution
 
@@ -265,7 +265,7 @@ evidence. Local implementation/test results remain in the feature and QA registe
 
 The suggestion list is now recorded across all major categories. It is a
 backlog, not a promise to install every alternative service. Keep the existing
-Helio stack; prioritize working auth, source value, safe billing and recovery.
+Mapple stack; prioritize working auth, source value, safe billing and recovery.
 Use existing services where they reduce operational effort, and defer elaborate
 admin charts, multiple analytics systems and broad marketing expansion until
 real users justify them.

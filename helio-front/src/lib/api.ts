@@ -1,5 +1,5 @@
 /**
- * Typed client for the Helio SaaS API.
+ * Typed client for the Mapple SaaS API.
  *
  * The marketing site and the account console both use this module. Every
  * request includes the session cookie (`credentials: "include"`) so the same
@@ -47,13 +47,13 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
       credentials: "include",
     });
   } catch {
-    throw new ApiError("Could not reach the Helio service. Please try again.", 0, "network_error");
+    throw new ApiError("Could not reach the Mapple service. Please try again.", 0, "network_error");
   }
 
   const text = await response.text();
   if (text && !response.headers.get("Content-Type")?.includes("application/json")) {
     throw new ApiError(
-      "The Helio service is unavailable. Please try again later.",
+      "The Mapple service is unavailable. Please try again later.",
       response.ok ? 503 : response.status,
     );
   }
@@ -163,9 +163,9 @@ export interface BillingSetup {
   /** Monthly Razorpay subscriptions are configured and will be offered. */
   subscriptions?: boolean;
   checkout_mode?: "subscription" | "one-time" | string;
-  /** Razorpay Plan ids keyed by Helio plan id. */
+  /** Razorpay Plan ids keyed by Mapple plan id. */
   subscription_plans?: Record<string, string>;
-  /** Whole-rupee prices keyed by Helio plan id (what Razorpay charges). */
+  /** Whole-rupee prices keyed by Mapple plan id (what Razorpay charges). */
   prices_inr?: Record<string, number>;
   /** Interim razorpay.me link (no API keys) — fixed-amount page checkout. */
   payment_page?: string | null;

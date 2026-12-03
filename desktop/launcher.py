@@ -1,4 +1,4 @@
-"""Local Helio: native webview + loopback FastAPI + a device-owned SQLite DB.
+"""Local Mapple: native webview + loopback FastAPI + a device-owned SQLite DB.
 
 Run from the repository with: python desktop/launcher.py
 Use --browser to run without the optional native webview dependency.
@@ -16,6 +16,7 @@ from pathlib import Path
 
 
 def data_directory() -> Path:
+    # Retain legacy paths so renaming the app does not hide existing local data.
     if override := os.getenv("HELIO_DESKTOP_DATA_DIR"):
         return Path(override).expanduser().resolve()
     if sys.platform == "darwin":
@@ -42,7 +43,7 @@ def configure(data_dir: Path, site_dir: Path, port: int) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Helio personal brain for this device")
+    parser = argparse.ArgumentParser(description="Mapple personal brain for this device")
     parser.add_argument("--browser", action="store_true", help="Open in the default browser instead of a native window")
     parser.add_argument("--no-open", action="store_true", help="Run the local API without opening a window")
     parser.add_argument("--port", type=int, default=0, help="Optional loopback port; the default chooses an unused port")
@@ -71,10 +72,10 @@ def main() -> None:
         deadline = time.monotonic() + 20
         while not server.started:
             if not thread.is_alive() or time.monotonic() > deadline:
-                raise RuntimeError("The local backend did not start. Check the Helio data folder permissions.")
+                raise RuntimeError("The local backend did not start. Check the Mapple data folder permissions.")
             time.sleep(0.05)
         url = f"http://127.0.0.1:{port}/account"
-        print(f"Helio local brain: {url}", flush=True)
+        print(f"Mapple local brain: {url}", flush=True)
         if args.no_open:
             thread.join()
         elif args.browser:
@@ -83,7 +84,7 @@ def main() -> None:
             thread.join()
         else:
             import webview
-            webview.create_window("Helio · Personal brain", url, width=1180, height=820, min_size=(760, 600))
+            webview.create_window("Mapple · Personal brain", url, width=1180, height=820, min_size=(760, 600))
             webview.start(private_mode=False, storage_path=str(data_directory() / "webview"))
     except KeyboardInterrupt:
         pass

@@ -7,16 +7,16 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About Helio — Our story and mission" },
+      { title: "About Mapple — Our story and mission" },
       {
         name: "description",
         content:
-          "Learn why Helio exists, what we believe, and the team building a shared, intelligent company brain.",
+          "Learn why Mapple exists, what we believe, and the team building a shared, intelligent company brain.",
       },
-      { property: "og:title", content: "About Helio" },
+      { property: "og:title", content: "About Mapple" },
       {
         property: "og:description",
-        content: "The story, mission, and people behind Helio — the company brain.",
+        content: "The story, mission, and people behind Mapple — the company brain.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -39,7 +39,7 @@ const values = [
   {
     icon: Sparkles,
     title: "Infrastructure, not hype",
-    body: "Helio isn’t just another chatbot. It’s the knowledge layer that helps humans and AI understand a company consistently.",
+    body: "Mapple isn’t just another chatbot. It’s the knowledge layer that helps humans and AI understand a company consistently.",
   },
 ];
 
@@ -52,7 +52,7 @@ const team = [
   {
     name: "Engineering",
     role: "Systems & intelligence",
-    bio: "Builds the connections, retrieval, and memory that make Helio reliable.",
+    bio: "Builds the connections, retrieval, and memory that make Mapple reliable.",
   },
   {
     name: "Design",
@@ -69,7 +69,7 @@ const team = [
 const milestones = [
   {
     when: "2026",
-    what: "Helio concept defined",
+    what: "Mapple concept defined",
     detail:
       "Set out to build a centralized, intelligent memory for companies — not just another RAG chatbot.",
   },
@@ -99,14 +99,14 @@ function About() {
             <span className="text-solar-gradient">for companies.</span>
           </>
         }
-        sub="Helio exists so the knowledge a company creates doesn’t disappear into tools, threads, and turnover."
+        sub="Mapple exists so the knowledge a company creates doesn’t disappear into tools, threads, and turnover."
       />
 
       <section className="px-4 py-12">
         <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-2">
           <Reveal className="glass rounded-[32px] p-8 sm:p-10">
             <p className="eyebrow">Origin story</p>
-            <h2 className="display mt-4 text-4xl text-foreground">Why Helio exists</h2>
+            <h2 className="display mt-4 text-4xl text-foreground">Why Mapple exists</h2>
             <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">
               Every company builds a mind of its own — decisions in docs, context in chat, customer
               history in CRMs, process in wikis, and hard-won knowledge in people’s heads. But when
@@ -114,7 +114,7 @@ function About() {
               tools answer without the full picture.
             </p>
             <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
-              We started Helio to solve that: a shared, structured, continuously updated company
+              We started Mapple to solve that: a shared, structured, continuously updated company
               brain that remembers what matters, understands how things relate, and gives people and
               AI tools answers they can trace back to sources.
             </p>
@@ -153,7 +153,7 @@ function About() {
           <Reveal>
             <p className="eyebrow">Team</p>
             <h2 className="display mt-4 text-4xl text-silver-gradient sm:text-6xl">
-              The people behind Helio
+              The people behind Mapple
             </h2>
             <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
               A small, focused team building the knowledge infrastructure companies and AI tools can
@@ -201,7 +201,7 @@ function About() {
             <p className="eyebrow">Backers</p>
             <h2 className="display mt-4 text-4xl text-foreground">Building with focus</h2>
             <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">
-              Helio is currently in early access and focused on building a product teams can trust.
+              Mapple is currently in early access and focused on building a product teams can trust.
               Investor or accelerator relationships, where relevant, will be shared here as they’re
               announced.
             </p>

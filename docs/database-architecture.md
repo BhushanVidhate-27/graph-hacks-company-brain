@@ -1,8 +1,8 @@
-# Helio — Database Architecture
+# Mapple — Database Architecture
 
 ## Current implementation map
 
-Helio uses **PostgreSQL as the production source of truth** and SQLite as the
+Mapple uses **PostgreSQL as the production source of truth** and SQLite as the
 local development fallback. FalkorDB is a rebuildable projection of the
 canonical knowledge records, not the source of truth.
 
@@ -67,16 +67,16 @@ Canonical persistence is used by:
 
 ## Cognee evaluation
 
-Cognee was **not** adopted as the canonical knowledge owner. Helio keeps its
+Cognee was **not** adopted as the canonical knowledge owner. Mapple keeps its
 own accounts, billing, authorization, canonical documents/claims/decisions
 and outbox. Cognee may remain an optional extractor/retriever behind the
-pipeline, but must not own Helio's tenancy, billing or source-of-truth data.
+pipeline, but must not own Mapple's tenancy, billing or source-of-truth data.
 
 Before any production Cognee integration, validate:
 
 - the exact Cognee FalkorDB adapter available in the pinned Cognee version,
 - whether it writes to the same graph namespace per workspace,
-- whether dataset/workspace permissions match Helio tenant/workspace IDs,
+- whether dataset/workspace permissions match Mapple tenant/workspace IDs,
 - whether its vector indexes can be rebuilt from Postgres canonical records.
 
 ## Backups and recovery

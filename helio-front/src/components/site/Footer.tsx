@@ -20,8 +20,8 @@ export function Footer() {
           <SpinningFilm />
         </div>
         <div className="footer-bottom">
-          <Link to="/" className="footer-wordmark" aria-label="Helio home">
-            HELIO
+          <Link to="/" className="footer-wordmark" aria-label="Mapple home">
+            MAPPLE
           </Link>
           <nav aria-label="Footer">
             <Link to="/how-it-works">How it works</Link>

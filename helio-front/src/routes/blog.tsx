@@ -10,12 +10,12 @@ import { Input } from "@/components/ui/input";
 export const Route = createFileRoute("/blog")({
   head: () => ({
     meta: [
-      { title: "Blog — Helio" },
+      { title: "Blog — Mapple" },
       {
         name: "description",
-        content: "Insights on company knowledge, trust, and AI-ready context from the Helio team.",
+        content: "Insights on company knowledge, trust, and AI-ready context from the Mapple team.",
       },
-      { property: "og:title", content: "Helio Blog" },
+      { property: "og:title", content: "Mapple Blog" },
       {
         property: "og:description",
         content: "Thinking and updates on building the company brain.",
@@ -45,7 +45,7 @@ const posts = [
   },
   {
     title: "Connecting the tools you already use",
-    desc: "How Helio brings Slack, GitHub, Notion, Drive, CRM, and files into one context.",
+    desc: "How Mapple brings Slack, GitHub, Notion, Drive, CRM, and files into one context.",
     date: "2026-10-20",
     tag: "Integrations",
     to: "/blog-post",
@@ -105,7 +105,7 @@ function Blog() {
             <span className="text-solar-gradient">company memory.</span>
           </>
         }
-        sub="Insights from the Helio team on knowledge, trust, and building AI-ready company context."
+        sub="Insights from the Mapple team on knowledge, trust, and building AI-ready company context."
       />
 
       {featured && (
@@ -133,7 +133,7 @@ function Blog() {
             </div>
             <div className="rounded-[24px] bg-solar-gradient/20 p-6 flex items-center justify-center">
               <div className="text-center">
-                <p className="display text-6xl text-solar-gradient">Helio</p>
+                <p className="display text-6xl text-solar-gradient">Mapple</p>
                 <p className="mt-2 text-[14px] text-muted-foreground">Company brain insights</p>
               </div>
             </div>
@@ -231,7 +231,7 @@ function Blog() {
             <div className="glass rounded-[24px] p-5">
               <p className="text-[14px] font-medium text-foreground">Subscribe</p>
               <p className="mt-2 text-[13px] text-muted-foreground">
-                Get new posts and Helio updates in your inbox.
+                Get new posts and Mapple updates in your inbox.
               </p>
               {subscribed ? (
                 <p className="mt-3 text-[13px] text-solar">You’re subscribed.</p>

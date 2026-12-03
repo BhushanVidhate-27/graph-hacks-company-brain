@@ -33,7 +33,7 @@ def validate_checkout(request: Request, plan_id: str, trial: bool = False):
         raise HTTPException(422, "Choose a valid paid plan.")
     if os.getenv("HELIO_ENV") == "production":
         if trial:
-            raise HTTPException(400, "Contact Helio to arrange a trial.")
+            raise HTTPException(400, "Contact Mapple to arrange a trial.")
         if not billing.checkout_ready():
             raise HTTPException(503, "Secure payments are not available on this deployment yet.")
     if identity.subscription.get("status") in {"active", "trialing"} and identity.plan != "free" and (
@@ -80,7 +80,7 @@ def confirmation(request: Request, session_id: str = "", order_id: str = ""):
             return {"state": "pending", "message": "Your subscription is awaiting confirmation."}
         plan_id = plans.plan_for_price(billing._subscription_price(subscription))
         if plan_id not in plans.PAID_PLANS:
-            raise HTTPException(409, "The subscription uses an unrecognised plan. Contact Helio.")
+            raise HTTPException(409, "The subscription uses an unrecognised plan. Contact Mapple.")
         store.set_stripe_customer(identity.account["id"], checkout.get("customer"))
         store.upsert_subscription(identity.account["id"], plan=plan_id, status=subscription["status"],
                                   stripe_customer_id=checkout.get("customer"), stripe_subscription_id=subscription_id,

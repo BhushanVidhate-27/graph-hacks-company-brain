@@ -7,16 +7,16 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/compare")({
   head: () => ({
     meta: [
-      { title: "Compare — Helio vs generic RAG chatbots" },
+      { title: "Compare — Mapple vs generic RAG chatbots" },
       {
         name: "description",
         content:
-          "See how Helio’s company brain compares to generic RAG chatbots: relationships, memory over time, citations, permissions, and AI tool access.",
+          "See how Mapple’s company brain compares to generic RAG chatbots: relationships, memory over time, citations, permissions, and AI tool access.",
       },
-      { property: "og:title", content: "Helio Comparison" },
+      { property: "og:title", content: "Mapple Comparison" },
       {
         property: "og:description",
-        content: "Helio as knowledge infrastructure vs a generic RAG chatbot.",
+        content: "Mapple as knowledge infrastructure vs a generic RAG chatbot.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,7 +37,7 @@ const rows: { feature: string; helio: Cell; other: Cell; note: string }[] = [
     feature: "Understands relationships (people, projects, decisions)",
     helio: "yes",
     other: "partial",
-    note: "Helio emphasizes linked context, not just chunks.",
+    note: "Mapple emphasizes linked context, not just chunks.",
   },
   {
     feature: "Remembers changes over time",
@@ -55,7 +55,7 @@ const rows: { feature: string; helio: Cell; other: Cell; note: string }[] = [
     feature: "Flags conflicts and stale information",
     helio: "yes",
     other: "no",
-    note: "Helio is designed to surface disagreements instead of guessing.",
+    note: "Mapple is designed to surface disagreements instead of guessing.",
   },
   {
     feature: "Permission-aware, multi-tenant knowledge",
@@ -67,7 +67,7 @@ const rows: { feature: string; helio: Cell; other: Cell; note: string }[] = [
     feature: "Usable by teams and AI tools (MCP/APIs)",
     helio: "yes",
     other: "partial",
-    note: "Helio is built as shared knowledge infrastructure.",
+    note: "Mapple is built as shared knowledge infrastructure.",
   },
   {
     feature: "Quick Q&A on uploaded docs",
@@ -95,14 +95,14 @@ function Compare() {
             <span className="text-solar-gradient">not just a chatbot.</span>
           </>
         }
-        sub="How Helio differs from a generic RAG chatbot. Honest trade-offs included: a simple chatbot can be faster to start for basic doc Q&A."
+        sub="How Mapple differs from a generic RAG chatbot. Honest trade-offs included: a simple chatbot can be faster to start for basic doc Q&A."
       />
 
       <section className="px-4 py-12">
         <Reveal className="glass mx-auto max-w-5xl overflow-hidden rounded-[32px]">
           <div className="grid grid-cols-[1.4fr_0.5fr_0.5fr] gap-2 border-b border-glass-border px-5 py-4 text-[13px] font-medium text-muted-foreground sm:px-8">
             <span>Decision-relevant capability</span>
-            <span className="text-center text-foreground">Helio</span>
+            <span className="text-center text-foreground">Mapple</span>
             <span className="text-center">Generic RAG chatbot</span>
           </div>
           <div className="divide-y divide-glass-border">
@@ -133,7 +133,7 @@ function Compare() {
       <section className="px-4 py-16">
         <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2">
           <Reveal className="glass rounded-[32px] p-8 sm:p-10">
-            <p className="eyebrow">Where Helio excels</p>
+            <p className="eyebrow">Where Mapple excels</p>
             <h2 className="display mt-4 text-3xl text-foreground">Built for company context</h2>
             <ul className="mt-6 space-y-3 text-[15px] text-muted-foreground">
               {[
@@ -154,7 +154,7 @@ function Compare() {
             <h2 className="display mt-4 text-3xl text-foreground">When a simple bot is enough</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
               If you only need quick Q&A over a small, static set of documents, a lightweight RAG
-              chatbot can be simpler to spin up. Helio is designed for organizations that need
+              chatbot can be simpler to spin up. Mapple is designed for organizations that need
               shared, continuously updated, permission-aware knowledge across many sources, people,
               and AI tools.
             </p>
@@ -179,9 +179,9 @@ function Compare() {
             Compare value, not just a chat box
           </h2>
           <p className="mt-4 max-w-3xl text-[16px] text-muted-foreground">
-            Generic chatbots may look cheaper upfront, but Helio’s value comes from shared
+            Generic chatbots may look cheaper upfront, but Mapple’s value comes from shared
             infrastructure: connected sources, memory over time, trust controls, and consistent
-            context for your team and AI tools. Helio plans start at{" "}
+            context for your team and AI tools. Mapple plans start at{" "}
             <span className="text-foreground">$0</span>, with{" "}
             <span className="text-foreground">$19/mo Pro</span> and{" "}
             <span className="text-foreground">$49/mo Business</span>.

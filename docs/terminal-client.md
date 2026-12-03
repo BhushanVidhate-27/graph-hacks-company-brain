@@ -1,10 +1,10 @@
-# Helio terminal client
+# Mapple terminal client
 
 Run these commands from the repository root. For the web app, see the root README.
 
 ## Overview
 
-The Helio Terminal Client provides a CLI interface for:
+The Mapple Terminal Client provides a CLI interface for:
 
 - Creating accounts and workspaces
 - Uploading documents (PDF, DOCX, TXT, CSV)
@@ -191,7 +191,7 @@ The terminal client provides clear error messages for:
 
 ### Environment Variables
 
-The client reads from `.env` file (same as the rest of the Helio system):
+The client reads from `.env` file (same as the rest of the Mapple system):
 
 - `USE_MOCK`: Use mock data instead of real graph (default: `1`)
 - `DATABASE_URL`: PostgreSQL connection string

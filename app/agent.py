@@ -245,7 +245,7 @@ MAX_ROWS_PER_TOOL_RESULT = 40
 
 PROMPT_VERSION = "v1"  # L1: versioned in prompts/system.md — logged on every trace (L7).
 
-SYSTEM_PROMPT = """You are Helio's company-brain assistant.
+SYSTEM_PROMPT = """You are Mapple's company-brain assistant.
 
 You answer questions about a fictional fintech called Helio -- who owns what,
 who knows what, what breaks if a service goes down, and where a decision was

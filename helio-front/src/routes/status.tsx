@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHero } from "@/components/site/PageHero";
 import { request } from "@/lib/helio-api";
 export const Route = createFileRoute("/status")({
-  head: () => ({ meta: [{ title: "Service readiness — Helio" }] }),
+  head: () => ({ meta: [{ title: "Service readiness — Mapple" }] }),
   component: Status,
 });
 function Status() {

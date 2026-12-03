@@ -1,6 +1,6 @@
-# Helio backend and storage
+# Mapple backend and storage
 
-Helio now has three independently authorized brain workspaces. PostgreSQL is
+Mapple now has three independently authorized brain workspaces. PostgreSQL is
 the production source of truth; FalkorDB is a rebuildable graph projection.
 There was no existing database to migrate or connect in this project.
 
@@ -145,7 +145,7 @@ Provider allowances checked on 2026-12-01:
 
 These allowances are per provider account and include other applications’ usage.
 Provider billing, versions, downloads and future pricing changes are outside
-Helio’s control. Helio does not meter the provider account or enforce a provider
+Mapple’s control. Mapple does not meter the provider account or enforce a provider
 spend cap. Users must check the provider’s current pricing and budget settings.
 
 ## Agent memory API

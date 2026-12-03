@@ -1,3 +1,3 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckoutPage } from "@/components/site/PaymentPages";
-export const Route = createFileRoute("/cart")({ head: () => ({ meta: [{ title: "cart — Helio" }, { name: "robots", content: "noindex" }] }), component: () => <CheckoutPage /> });
+export const Route = createFileRoute("/cart")({ head: () => ({ meta: [{ title: "cart — Mapple" }, { name: "robots", content: "noindex" }] }), component: () => <CheckoutPage /> });

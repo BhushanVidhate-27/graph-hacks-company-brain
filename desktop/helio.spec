@@ -11,8 +11,8 @@ a = Analysis(
     excludes=['PyQt5', 'PyQt6', 'PySide2', 'PySide6'],
 )
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='Helio', console=False)
-collection = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='Helio')
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='Mapple', console=False)
+collection = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='Mapple')
 if sys.platform == 'darwin':
-    app = BUNDLE(collection, name='Helio.app', bundle_identifier='app.helio.brain',
-                 info_plist={'NSHighResolutionCapable': True})
+    app = BUNDLE(collection, name='Mapple.app', bundle_identifier='app.helio.brain',
+                 info_plist={'NSHighResolutionCapable': True, 'CFBundleDisplayName': 'Mapple'})

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { HelioMark } from "./Logo";
+import { MappleMark } from "./Logo";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/helio-api";
 
@@ -103,8 +103,8 @@ export function Nav() {
     >
       <nav className="glass-strong flex w-full max-w-3xl items-center justify-between rounded-full py-1.5 pl-4 pr-1.5">
         <Link to="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-          <HelioMark className="size-6" />
-          <span className="display text-[17px] tracking-tight">Helio</span>
+          <MappleMark className="size-6" />
+          <span className="display text-[17px] tracking-tight">Mapple</span>
         </Link>
 
         <ul className="hidden items-center gap-1 md:flex">

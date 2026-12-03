@@ -5,7 +5,7 @@ notes. They describe historical project states and can contain outdated paths,
 provider assumptions or incomplete plans. They are not operational instructions
 for the current deployment.
 
-Use [the project handbook](../HELIO-PROJECT-HANDBOOK.md),
+Use [the project handbook](../MAPPLE-PROJECT-HANDBOOK.md),
 [production setup](../production.md) and
 [current database architecture](../database-architecture.md) for maintenance.
 

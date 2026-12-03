@@ -1,10 +1,10 @@
-# Helio for macOS and Windows
+# Mapple for macOS and Windows
 
 This launcher runs the same React app and FastAPI backend on a randomly assigned
 loopback port. Personal documents and searchable SQLite records stay on the
 device. No hosted database, FalkorDB server, cloud bucket or model API is required
 for source search. Device mode disables cloud-storage connection and model keys.
-Create a local account on first use; it is separate from any hosted Helio account.
+Create a local account on first use; it is separate from any hosted Mapple account.
 
 The launcher bundles the selected `helio-front/.output/public` website and
 application. The launcher and backend do not depend on its visual design.
@@ -43,8 +43,8 @@ each target operating system from the repository root:
 pyinstaller --noconfirm desktop/helio.spec
 ```
 
-On macOS this produces `dist/Helio.app`; on Windows it produces
-`dist/Helio/Helio.exe` with its support directory. PyInstaller does not
+On macOS this produces `dist/Mapple.app`; on Windows it produces
+`dist/Mapple/Mapple.exe` with its support directory. PyInstaller does not
 cross-compile: build Windows on Windows and each Mac architecture on a matching
 Mac runner. Windows needs Microsoft Edge WebView2 Runtime. macOS releases need
 Developer ID signing/notarization; Windows releases should be signed. The

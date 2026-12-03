@@ -1,4 +1,4 @@
-# Helio frontend
+# Mapple frontend
 
 The maintained React/TanStack website and signed-in application. API requests
 share the FastAPI origin in deployment.
@@ -38,4 +38,4 @@ directory explicitly; the build needs no retired frontend folder.
 
 Browser checks are `scripts/verify-app.mjs` and `scripts/verify-ui.mjs`.
 Older informational templates still need the content review in the
-[project handbook](../docs/HELIO-PROJECT-HANDBOOK.md).
+[project handbook](../docs/MAPPLE-PROJECT-HANDBOOK.md).

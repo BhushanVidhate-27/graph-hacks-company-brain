@@ -9,13 +9,13 @@ import { Input } from "@/components/ui/input";
 export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
-      { title: "Search — Helio" },
+      { title: "Search — Mapple" },
       {
         name: "description",
-        content: "Search Helio pages and resources to quickly find what you need.",
+        content: "Search Mapple pages and resources to quickly find what you need.",
       },
-      { property: "og:title", content: "Search Helio" },
-      { property: "og:description", content: "Find pages, features, and resources across Helio." },
+      { property: "og:title", content: "Search Mapple" },
+      { property: "og:description", content: "Find pages, features, and resources across Mapple." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -85,7 +85,7 @@ const data: Result[] = [
   {
     title: "About",
     to: "/about",
-    desc: "Helio’s origin story, mission, values, team, and milestones.",
+    desc: "Mapple’s origin story, mission, values, team, and milestones.",
     category: "Company",
     tag: "company",
   },
@@ -120,7 +120,7 @@ const data: Result[] = [
   {
     title: "Compare",
     to: "/compare",
-    desc: "Helio vs generic RAG chatbots — capabilities, trade-offs, and value.",
+    desc: "Mapple vs generic RAG chatbots — capabilities, trade-offs, and value.",
     category: "Resources",
     tag: "compare",
   },
@@ -178,7 +178,7 @@ function SearchPage() {
             <span className="text-solar-gradient">need.</span>
           </>
         }
-        sub="Search pages, features, and resources across Helio."
+        sub="Search pages, features, and resources across Mapple."
       />
 
       <section className="px-4 py-12">
@@ -196,7 +196,7 @@ function SearchPage() {
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search Helio pages, features, pricing, security…"
+                  placeholder="Search Mapple pages, features, pricing, security…"
                   className="h-12 rounded-2xl border-glass-border bg-glass pl-11 pr-4 text-[15px]"
                 />
               </div>

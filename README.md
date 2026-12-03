@@ -1,4 +1,4 @@
-# Helio
+# Mapple
 
 Personal knowledge, agent memory and company context in three separately authorized brains.
 
@@ -34,7 +34,8 @@ Set `HELIO_DEV_API_TARGET` to the running backend; its default is
 
 ## Documentation
 
-- [Complete handbook](docs/HELIO-PROJECT-HANDBOOK.md): timeline, features, API/function index and launch checklist.
+- [Complete handbook](docs/MAPPLE-PROJECT-HANDBOOK.md): timeline, features, API/function index and launch checklist.
+- [Mapple branding and compatibility](docs/brand-guidelines.md).
 - [Handbook sections](docs/handbook/README.md): product, roadmap, security, billing and operations.
 - [Production setup](docs/production.md) and [database architecture](docs/database-architecture.md).
 - [Desktop builds](desktop/README.md), [terminal client](docs/terminal-client.md), and [API contract tool](docs/rea.md).

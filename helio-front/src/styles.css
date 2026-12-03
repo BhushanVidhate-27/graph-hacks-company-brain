@@ -10,7 +10,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Helio design system — black canvas, frosted glass surfaces, solar accent,
+ * Mapple design system — black canvas, frosted glass surfaces, solar accent,
  * Apple-style display typography.
  */
 
@@ -91,7 +91,7 @@
   --input: oklch(1 0 0 / 0.12);
   --ring: var(--brand-core);
 
-  /* Helio solar palette */
+  /* Mapple solar palette */
   --brand-core: #ff3b30;
   --solar: var(--brand-core);
   --solar-soft: #ffb1ab;

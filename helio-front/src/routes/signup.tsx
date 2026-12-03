@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { authDestination } from "@/lib/session";
 import { Eye, EyeOff, Check } from "lucide-react";
-import { HelioMark } from "@/components/site/Logo";
+import { MappleMark } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,12 +11,12 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
-      { title: "Sign up — Helio" },
+      { title: "Sign up — Mapple" },
       {
         name: "description",
-        content: "Create a Helio account and start building your company brain.",
+        content: "Create a Mapple account and start building your company brain.",
       },
-      { property: "og:title", content: "Sign up for Helio" },
+      { property: "og:title", content: "Sign up for Mapple" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -65,8 +65,8 @@ function Signup() {
       <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[0.95fr_1.05fr]">
         <div className="glass rounded-[32px] p-8 sm:p-10">
           <Link to="/" className="inline-flex items-center gap-2">
-            <HelioMark className="size-7" />
-            <span className="display text-xl tracking-tight">Helio</span>
+            <MappleMark className="size-7" />
+            <span className="display text-xl tracking-tight">Mapple</span>
           </Link>
           <h1 className="display mt-8 text-4xl text-foreground">Create your account</h1>
           <p className="mt-2 text-[15px] text-muted-foreground">
@@ -188,7 +188,7 @@ function Signup() {
               Keep personal sources private and give agents scoped access to the context they need.
             </p>
             <p className="mt-3 text-[13px] text-muted-foreground">
-              Helio access boundaries · Operations lead
+              Mapple access boundaries · Operations lead
             </p>
             <Link
               to="/blog-post"

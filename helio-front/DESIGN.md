@@ -1,4 +1,4 @@
-# Helio frontend refinement
+# Mapple frontend refinement
 
 Target: helio-front/. Preserve the original page structure, centred hero,
 navigation, typography, card grids and existing routes. The footer follows the

@@ -1,6 +1,6 @@
 # API and integration guide
 
-All paths below are relative to the Helio origin. JSON requests use
+All paths below are relative to the Mapple origin. JSON requests use
 `Content-Type: application/json`. Browser calls include the session cookie.
 Agent calls use `Authorization: Bearer <key>` over HTTPS. Never embed secrets
 in URLs. Consult the running FastAPI schema for the complete request contract.

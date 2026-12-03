@@ -586,7 +586,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Helio company brain", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Mapple company brain", version="0.2.0", lifespan=lifespan)
 app.include_router(brain_router)
 app.include_router(commerce_router)
 app.include_router(account_router)

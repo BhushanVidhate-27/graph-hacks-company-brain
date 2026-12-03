@@ -22,14 +22,14 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact us — Helio" },
+      { title: "Contact us — Mapple" },
       {
         name: "description",
         content:
-          "Get in touch with Helio for support, sales, partnerships, or press. We’re here to help.",
+          "Get in touch with Mapple for support, sales, partnerships, or press. We’re here to help.",
       },
-      { property: "og:title", content: "Contact Helio" },
-      { property: "og:description", content: "Reach the Helio team — support, sales, and more." },
+      { property: "og:title", content: "Contact Mapple" },
+      { property: "og:description", content: "Reach the Mapple team — support, sales, and more." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -84,7 +84,7 @@ function Contact() {
             <LifeBuoy className="size-6 text-solar" />
             <h2 className="mt-6 text-[20px] font-medium text-foreground">Support</h2>
             <p className="mt-2 text-[14px] text-muted-foreground">
-              Help with access, setup, or using Helio.
+              Help with access, setup, or using Mapple.
             </p>
             <a
               href="mailto:contact.helio.brain@gmail.com"

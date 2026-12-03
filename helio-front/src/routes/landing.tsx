@@ -7,17 +7,17 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/landing")({
   head: () => ({
     meta: [
-      { title: "Helio — Give your company a brain" },
+      { title: "Mapple — Give your company a brain" },
       {
         name: "description",
         content:
-          "Helio connects your company’s knowledge so teams and AI tools get verified answers with sources. Start early access today.",
+          "Mapple connects your company’s knowledge so teams and AI tools get verified answers with sources. Start early access today.",
       },
-      { property: "og:title", content: "Helio — Give your company a brain" },
+      { property: "og:title", content: "Mapple — Give your company a brain" },
       {
         property: "og:description",
         content:
-          "Stop searching across tools. Ask Helio and get answers backed by your company’s knowledge.",
+          "Stop searching across tools. Ask Mapple and get answers backed by your company’s knowledge.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -46,12 +46,12 @@ const benefits = [
 
 const faqs = [
   {
-    q: "Is Helio just another chatbot?",
-    a: "No. Helio is knowledge infrastructure — a shared, continuously updated company brain that connects sources, understands relationships, and provides evidence-backed answers to people and AI tools.",
+    q: "Is Mapple just another chatbot?",
+    a: "No. Mapple is knowledge infrastructure — a shared, continuously updated company brain that connects sources, understands relationships, and provides evidence-backed answers to people and AI tools.",
   },
   {
     q: "Do we have to migrate our data?",
-    a: "No. Helio connects to where work already happens (Slack, GitHub, Notion, Google Drive, CRM, files, and more) and keeps knowledge consistent.",
+    a: "No. Mapple connects to where work already happens (Slack, GitHub, Notion, Google Drive, CRM, files, and more) and keeps knowledge consistent.",
   },
   {
     q: "How do you handle trust and permissions?",
@@ -73,14 +73,14 @@ function Landing() {
         />
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="relative z-10">
-            <p className="eyebrow animate-rise">Helio · Company Brain</p>
+            <p className="eyebrow animate-rise">Mapple · Company Brain</p>
             <h1 className="display mt-5 text-[52px] animate-rise [animation-delay:100ms] sm:text-7xl">
               <span className="text-silver-gradient">Stop searching your company.</span>
               <br />
               <span className="text-solar-gradient">Start asking it.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground animate-rise [animation-delay:220ms]">
-              Helio turns scattered docs, conversations, and systems into one living company brain —
+              Mapple turns scattered docs, conversations, and systems into one living company brain —
               so your team and AI tools get verified answers with sources.
             </p>
             <div className="mt-9 flex flex-wrap gap-3 animate-rise [animation-delay:340ms]">
@@ -107,7 +107,7 @@ function Landing() {
             <div className="glass-strong glow-solar overflow-hidden rounded-[36px] p-4">
               <img
                 src="/media/brain.svg"
-                alt="The Helio anatomical brain point cloud"
+                alt="The Mapple anatomical brain point cloud"
                 className="mask-radial mx-auto aspect-[4/3] w-full max-w-md object-contain mix-blend-screen"
               />
               <div className="glass mt-2 rounded-[24px] p-4">
@@ -142,7 +142,7 @@ function Landing() {
 
       <section className="px-4 py-20">
         <Reveal className="mx-auto max-w-3xl text-center">
-          <p className="eyebrow">Why Helio</p>
+          <p className="eyebrow">Why Mapple</p>
           <h2 className="display mt-4 text-4xl text-silver-gradient sm:text-6xl">
             Outcomes, not just features
           </h2>
@@ -181,7 +181,7 @@ function Landing() {
             <Quote className="size-5 text-solar" />
             <p className="mt-4 text-[20px] leading-relaxed text-foreground">
               “The difference is trust — answers come back with sources, and when things conflict,
-              Helio tells us instead of guessing.”
+              Mapple tells us instead of guessing.”
             </p>
             <p className="mt-5 text-[14px] text-muted-foreground">
               Early access perspective · Knowledge & operations lead

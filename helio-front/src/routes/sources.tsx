@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/sources")({
   head: () => ({
     meta: [
-      { title: "Sources — Everything Helio connects to" },
+      { title: "Sources — Everything Mapple connects to" },
       {
         name: "description",
         content:
-          "Documents, databases, email, chat, project tools, CRM, ERP, HR, finance and internal APIs — Helio learns from wherever knowledge lives.",
+          "Documents, databases, email, chat, project tools, CRM, ERP, HR, finance and internal APIs — Mapple learns from wherever knowledge lives.",
       },
-      { property: "og:title", content: "Helio Sources — If it holds knowledge, Helio learns it" },
+      { property: "og:title", content: "Mapple Sources — If it holds knowledge, Mapple learns it" },
       {
         property: "og:description",
         content: "Files, data, conversations and business systems — all in one company brain.",
@@ -88,7 +88,7 @@ function Sources() {
             Your knowledge connects.
           </h2>
           <p className="mx-auto mt-5 max-w-md text-lg text-muted-foreground">
-            No migration. Helio reads where work already happens and keeps company knowledge
+            No migration. Mapple reads where work already happens and keeps company knowledge
             consistent across your team and AI tools.
           </p>
           <Button asChild size="lg" className="mt-10">

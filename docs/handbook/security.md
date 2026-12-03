@@ -38,7 +38,7 @@
 | Extracted text and vectors | Canonical SQL | Workspace scoped; not “only in the user's bucket” |
 | Graph projection | FalkorDB | Derived scoped knowledge; rebuild from canonical records |
 | Provider credentials | Encrypted SQL values | Master encryption keys in deployment secret storage |
-| Billing references | SQL and payment provider | Never collect card/PAN details in Helio forms |
+| Billing references | SQL and payment provider | Never collect card/PAN details in Mapple forms |
 | Support requests | Configured support mailbox | Limit access and define retention |
 | Analytics/error data | Planned external services | Exclude sensitive content by default |
 

@@ -7,16 +7,16 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/testimonials")({
   head: () => ({
     meta: [
-      { title: "Testimonials — What teams say about Helio" },
+      { title: "Testimonials — What teams say about Mapple" },
       {
         name: "description",
         content:
-          "Customer stories and early feedback on how Helio helps teams find trusted company knowledge faster.",
+          "Customer stories and early feedback on how Mapple helps teams find trusted company knowledge faster.",
       },
-      { property: "og:title", content: "Helio Testimonials" },
+      { property: "og:title", content: "Mapple Testimonials" },
       {
         property: "og:description",
-        content: "Social proof and stories from teams using Helio as their company brain.",
+        content: "Social proof and stories from teams using Mapple as their company brain.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -55,7 +55,7 @@ const testimonials = [
   },
   {
     quote:
-      "Our AI tools were only as good as the fragments we pasted in. Helio gives them consistent company context.",
+      "Our AI tools were only as good as the fragments we pasted in. Mapple gives them consistent company context.",
     name: "Marcus Lee",
     role: "AI Enablement Lead",
     company: "Vector Commerce",

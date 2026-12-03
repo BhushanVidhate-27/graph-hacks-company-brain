@@ -63,7 +63,7 @@ def rebuild_workspace_graph(account_id: str, workspace_id: str | None = None) ->
 def main() -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Run the Helio graph sync worker.")
+    parser = argparse.ArgumentParser(description="Run the Mapple graph sync worker.")
     parser.add_argument("--limit", type=int, default=50)
     parser.add_argument("--watch", action="store_true", help="Poll continuously.")
     parser.add_argument("--interval", type=float, default=5.0)

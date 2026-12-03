@@ -86,7 +86,7 @@ export function AskDemo() {
         <span className="size-2.5 rounded-full bg-glass-border" />
         <span className="size-2.5 rounded-full bg-glass-border" />
         <span className="size-2.5 rounded-full bg-glass-border" />
-        <span className="ml-auto text-[11px] text-muted-foreground">Ask Helio</span>
+        <span className="ml-auto text-[11px] text-muted-foreground">Ask Mapple</span>
       </div>
 
       <div className="min-h-[280px] rounded-[22px] bg-glass p-5 sm:p-7">

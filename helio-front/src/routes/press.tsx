@@ -3,21 +3,21 @@ import { Download, Mail, Newspaper, Image as ImageIcon, FileText, BarChart3 } fr
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
-import helioLogo from "@/assets/helio-logo.png";
+import mappleLogo from "@/assets/helio-logo.png";
 
 export const Route = createFileRoute("/press")({
   head: () => ({
     meta: [
-      { title: "Press & Media — Helio" },
+      { title: "Press & Media — Mapple" },
       {
         name: "description",
         content:
-          "Press resources for Helio: company overview, media contact, brand assets, key facts, and announcements.",
+          "Press resources for Mapple: company overview, media contact, brand assets, key facts, and announcements.",
       },
-      { property: "og:title", content: "Helio Press & Media" },
+      { property: "og:title", content: "Mapple Press & Media" },
       {
         property: "og:description",
-        content: "Resources for journalists and creators covering Helio, the company brain.",
+        content: "Resources for journalists and creators covering Mapple, the company brain.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,9 +30,9 @@ const coverage: { outlet: string; headline: string; href: string }[] = [];
 const releases = [
   {
     date: "2026",
-    title: "Helio opens early access for its company brain platform",
+    title: "Mapple opens early access for its company brain platform",
     summary:
-      "Helio announced early access for teams looking to connect company knowledge sources and deliver verified, source-backed answers to people and AI tools.",
+      "Mapple announced early access for teams looking to connect company knowledge sources and deliver verified, source-backed answers to people and AI tools.",
   },
 ];
 
@@ -45,7 +45,7 @@ function Press() {
           <>
             Resources for
             <br />
-            <span className="text-solar-gradient">covering Helio.</span>
+            <span className="text-solar-gradient">covering Mapple.</span>
           </>
         }
         sub="Facts, assets, and contacts for journalists, analysts, and creators. Built to be easy to reference and share accurately."
@@ -58,13 +58,13 @@ function Press() {
             <h2 className="display mt-4 text-3xl text-foreground">Ready-to-use description</h2>
             <div className="mt-5 rounded-2xl border border-glass-border bg-glass p-5 text-[15px] leading-relaxed text-foreground/90">
               <p>
-                <strong>Helio</strong> is building a centralized, intelligent company brain — a
+                <strong>Mapple</strong> is building a centralized, intelligent company brain — a
                 shared, continuously updated knowledge base that connects information from tools
-                like Slack, GitHub, Notion, Google Drive, CRMs, and business files. Helio helps
+                like Slack, GitHub, Notion, Google Drive, CRMs, and business files. Mapple helps
                 teams and AI tools (including ChatGPT, Claude, Cursor, and custom agents via
                 APIs/MCP) get contextual answers grounded in company knowledge and traced back to
                 sources. Founded to solve the problem of scattered, disconnected organizational
-                knowledge, Helio is in early access in 2026.
+                knowledge, Mapple is in early access in 2026.
               </p>
             </div>
             <p className="mt-3 text-[12px] text-muted-foreground">
@@ -80,10 +80,10 @@ function Press() {
               For media enquiries, interviews, or fact checks:
             </p>
             <a
-              href="mailto:press@helio.example"
+              href="/contact"
               className="mt-4 inline-flex rounded-full border border-glass-border bg-glass px-4 py-2 text-[14px] text-foreground hover:bg-glass-strong"
             >
-              press@helio.example
+              Contact Mapple
             </a>
             <p className="mt-3 text-[12px] text-muted-foreground">
               (Placeholder during early access — reach us via the access form with “Press” in your
@@ -130,7 +130,10 @@ function Press() {
             {coverage.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-glass-border bg-glass p-5 text-[15px] text-muted-foreground">
                 Coverage will be listed here as it’s published. For interviews or early briefings,
-                contact <span className="text-foreground">press@helio.example</span>.
+                <Link to="/contact" className="text-foreground underline">
+                  contact Mapple
+                </Link>
+                .
                 <div className="mt-4 flex flex-wrap gap-2">
                   {["Publication logo", "Publication logo", "Publication logo"].map((p, i) => (
                     <span
@@ -177,13 +180,13 @@ function Press() {
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-glass-border bg-glass p-4">
-                <img src={helioLogo} alt="Helio logo" className="h-16 w-auto object-contain" />
-                <p className="mt-3 text-[13px] font-medium text-foreground">Helio logo (PNG)</p>
+                <img src={mappleLogo} alt="Mapple logo" className="h-16 w-auto object-contain" />
+                <p className="mt-3 text-[13px] font-medium text-foreground">Mapple logo (PNG)</p>
                 <p className="text-[12px] text-muted-foreground">
                   Primary mark · transparent/dark contexts
                 </p>
                 <a
-                  href={helioLogo}
+                  href={mappleLogo}
                   download
                   className="mt-3 inline-flex items-center gap-2 text-[13px] text-solar hover:underline"
                 >
@@ -192,8 +195,8 @@ function Press() {
               </div>
               <div className="rounded-2xl border border-glass-border bg-background p-4">
                 <img
-                  src={helioLogo}
-                  alt="Helio logo on light background"
+                  src={mappleLogo}
+                  alt="Mapple logo on light background"
                   className="h-16 w-auto object-contain"
                 />
                 <p className="mt-3 text-[13px] font-medium text-foreground">Light/dark variants</p>

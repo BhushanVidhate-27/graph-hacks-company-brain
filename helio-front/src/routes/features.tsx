@@ -8,16 +8,16 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/features")({
   head: () => ({
     meta: [
-      { title: "Features — What Helio can do" },
+      { title: "Features — What Mapple can do" },
       {
         name: "description",
         content:
-          "Explore Helio’s capabilities: connect sources, understand relationships, remember changes, and deliver verified answers to teams and AI tools.",
+          "Explore Mapple’s capabilities: connect sources, understand relationships, remember changes, and deliver verified answers to teams and AI tools.",
       },
-      { property: "og:title", content: "Helio Features" },
+      { property: "og:title", content: "Mapple Features" },
       {
         property: "og:description",
-        content: "A full view of Helio’s company-brain capabilities and outcomes.",
+        content: "A full view of Mapple’s company-brain capabilities and outcomes.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -118,7 +118,7 @@ const groups = [
     id: "agents",
     icon: Bot,
     title: "Power teams and AI tools",
-    intro: "Use Helio as knowledge infrastructure, not just a chat interface.",
+    intro: "Use Mapple as knowledge infrastructure, not just a chat interface.",
     features: [
       {
         title: "One context for people and AI",
@@ -130,7 +130,7 @@ const groups = [
       },
       {
         title: "APIs and MCP access",
-        desc: "Expose Helio’s knowledge through APIs and MCP so agents and workflows can retrieve trusted context where they operate.",
+        desc: "Expose Mapple’s knowledge through APIs and MCP so agents and workflows can retrieve trusted context where they operate.",
         benefit: "Build smarter automations and assistants on top of a reliable knowledge layer.",
         proof:
           "“The real win is making company knowledge reusable everywhere.” — Platform engineer",
@@ -151,7 +151,7 @@ function Features() {
             <span className="text-solar-gradient">company brain</span> can do.
           </>
         }
-        sub="Grouped by the jobs Helio helps you accomplish — connect knowledge, understand it, trust it, remember it, and use it anywhere."
+        sub="Grouped by the jobs Mapple helps you accomplish — connect knowledge, understand it, trust it, remember it, and use it anywhere."
       />
 
       <section className="px-4 py-12">
@@ -201,7 +201,7 @@ function Features() {
             Ask once. Get context.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-lg text-muted-foreground">
-            A quick look at how Helio answers with connected sources.
+            A quick look at how Mapple answers with connected sources.
           </p>
         </Reveal>
         <Reveal delay={120} className="mt-12">

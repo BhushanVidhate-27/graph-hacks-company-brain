@@ -7,16 +7,16 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/team")({
   head: () => ({
     meta: [
-      { title: "Team — The people behind Helio" },
+      { title: "Team — The people behind Mapple" },
       {
         name: "description",
         content:
-          "Meet the team building Helio — a shared, intelligent company brain for teams and AI tools.",
+          "Meet the team building Mapple — a shared, intelligent company brain for teams and AI tools.",
       },
-      { property: "og:title", content: "Helio Team" },
+      { property: "og:title", content: "Mapple Team" },
       {
         property: "og:description",
-        content: "The people, culture, and areas behind Helio.",
+        content: "The people, culture, and areas behind Mapple.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -55,7 +55,7 @@ const areas = [
   {
     area: "Go-to-market & Customer",
     members: [
-      { name: "Zoe", role: "Customer", blurb: "Helps teams get value from Helio from day one." },
+      { name: "Zoe", role: "Customer", blurb: "Helps teams get value from Mapple from day one." },
       { name: "Sam", role: "Operations", blurb: "Keeps things running smoothly as we grow." },
     ],
   },
@@ -151,7 +151,7 @@ function Team() {
             Want to build with us?
           </h2>
           <p className="mx-auto mt-4 max-w-md text-lg text-muted-foreground">
-            See open roles and what it’s like to work at Helio.
+            See open roles and what it’s like to work at Mapple.
           </p>
           <Button asChild size="lg" variant="solar" className="mt-8">
             <Link to="/careers">Explore careers</Link>

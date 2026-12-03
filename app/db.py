@@ -1,4 +1,4 @@
-"""app/db.py - database backend for Helio app state.
+"""app/db.py - database backend for Mapple app state.
 
 Supports Postgres (DATABASE_URL) for production and SQLite (HELIO_DB_PATH) as a
 local/dev fallback. This module normalizes the small dialect differences used by

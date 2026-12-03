@@ -1,6 +1,6 @@
 """app/razorpay.py — Razorpay subscriptions, payment links, orders and webhooks.
 
-Razorpay is Helio's payment rail. Paid plans are sold as monthly Razorpay
+Razorpay is Mapple's payment rail. Paid plans are sold as monthly Razorpay
 Subscriptions: the customer authorises an e-mandate once on Razorpay's hosted
 page and Razorpay charges the same amount every month until cancellation.
 One-time payment links and one-time Orders remain as fallbacks so the site can
@@ -63,7 +63,7 @@ def is_configured() -> bool:
 
 
 def plan_id_for(plan_id: str) -> str:
-    """Razorpay Plan id for a Helio plan (env-driven so test/live can differ)."""
+    """Razorpay Plan id for a Mapple plan (env-driven so test/live can differ)."""
 
     return os.getenv(f"RAZORPAY_PLAN_{str(plan_id).upper()}", "").strip()
 
@@ -293,7 +293,7 @@ def build_checkout(*, plan_id: str, account: dict[str, Any], user: dict[str, Any
                 (intent_id, account["id"], plan["id"], "created", store.now_iso()),
             )
         store.audit(account["id"], "billing.checkout", plan["id"], {"provider": "razorpay-page", "intent_id": intent_id, "amount_inr": amt}, actor=user.get("email", "owner"))
-        note = quote_plus(f"Helio {plan['name']} {user.get('email', '')}")
+        note = quote_plus(f"Mapple {plan['name']} {user.get('email', '')}")
         url = f"{payment_page()}?amount={amt}&purpose={note}"
         return {"ok": True, "mode": "razorpay-page", "url": url, "session_id": intent_id, "plan": plan["id"], "amount": amt, "currency": "INR", "message": f"Redirecting to Razorpay (₹{amt}). Activation is confirmed after payment is received."}
 
@@ -308,8 +308,8 @@ def build_checkout(*, plan_id: str, account: dict[str, Any], user: dict[str, Any
         {
             "amount": amount,
             "currency": currency(),
-            "description": f"Helio {plan['name']} — monthly",
-            "customer": {"name": user.get("name") or "Helio customer", "email": user.get("email")},
+            "description": f"Mapple {plan['name']} — monthly",
+            "customer": {"name": user.get("name") or "Mapple customer", "email": user.get("email")},
             "notify": {"sms": False, "email": True},
             "callback_url": f"{success_url}",
             "callback_method": "get",
@@ -395,8 +395,8 @@ def build_subscription(*, plan_id: str, account: dict[str, Any], user: dict[str,
         "currency": currency(),
         "plan": plan["id"],
         "plan_name": plan["name"],
-        "name": "Helio",
-        "description": f"Helio {plan['name']} — monthly",
+        "name": "Mapple",
+        "description": f"Mapple {plan['name']} — monthly",
         "prefill": {"name": user.get("name") or "", "email": user.get("email") or ""},
         "monthly": True,
         "cancel_anytime": True,
@@ -407,7 +407,7 @@ def build_subscription(*, plan_id: str, account: dict[str, Any], user: dict[str,
 def build_order(*, plan_id: str, account: dict[str, Any], user: dict[str, Any], trial: bool = False) -> dict[str, Any]:
     """Create a Razorpay Order for embedded Checkout (the /pay page).
 
-    Unlike payment links, an order keeps the customer on Helio while Razorpay's
+    Unlike payment links, an order keeps the customer on Mapple while Razorpay's
     modal collects the payment. The order id is stored locally so verification
     and webhooks can activate the right account without trusting the browser.
     """
@@ -449,8 +449,8 @@ def build_order(*, plan_id: str, account: dict[str, Any], user: dict[str, Any], 
                 "currency": "INR",
                 "plan": plan["id"],
                 "plan_name": plan["name"],
-                "name": "Helio",
-                "description": f"Helio {plan['name']} — ₹{inr_amount(plan) or 0}/mo",
+                "name": "Mapple",
+                "description": f"Mapple {plan['name']} — ₹{inr_amount(plan) or 0}/mo",
                 "prefill": {"name": user.get("name") or "", "email": user.get("email") or ""},
                 "manual_activation": True,
                 "message": f"Redirecting to Razorpay (₹{inr_amount(plan) or 0}, fixed). Activation is confirmed after payment is received.",
@@ -466,7 +466,7 @@ def build_order(*, plan_id: str, account: dict[str, Any], user: dict[str, Any], 
                 (intent_id, account["id"], plan["id"], amt, "INR", "created", store.now_iso()),
             )
         store.audit(account["id"], "billing.checkout", plan["id"], {"provider": "razorpay-page", "intent_id": intent_id, "amount_inr": amt}, actor=user.get("email", "owner"))
-        note = quote_plus(f"Helio {plan['name']} {user.get('email', '')}")
+        note = quote_plus(f"Mapple {plan['name']} {user.get('email', '')}")
         url = f"{payment_page()}?amount={amt}&purpose={note}"
         return {
             "ok": True,
@@ -478,8 +478,8 @@ def build_order(*, plan_id: str, account: dict[str, Any], user: dict[str, Any], 
             "currency": "INR",
             "plan": plan["id"],
             "plan_name": plan["name"],
-            "name": "Helio",
-            "description": f"Helio {plan['name']} — ₹{amt}/mo",
+            "name": "Mapple",
+            "description": f"Mapple {plan['name']} — ₹{amt}/mo",
             "prefill": {"name": user.get("name") or "", "email": user.get("email") or ""},
             "manual_activation": True,
             "message": f"Redirecting to Razorpay (₹{amt}, fixed). Activation is confirmed after payment is received.",
@@ -521,8 +521,8 @@ def build_order(*, plan_id: str, account: dict[str, Any], user: dict[str, Any], 
         "currency": (body or {}).get("currency") or currency(),
         "plan": plan["id"],
         "plan_name": plan["name"],
-        "name": "Helio",
-        "description": f"Helio {plan['name']} — monthly",
+        "name": "Mapple",
+        "description": f"Mapple {plan['name']} — monthly",
         "prefill": {"name": user.get("name") or "", "email": user.get("email") or ""},
         "notes": {"account_id": account["id"], "plan": plan["id"]},
     }

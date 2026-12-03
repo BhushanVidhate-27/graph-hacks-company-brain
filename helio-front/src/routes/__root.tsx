@@ -15,7 +15,7 @@ import appCss from "../styles.css?url";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
-import { HelioMark } from "@/components/site/Logo";
+import { MappleMark } from "@/components/site/Logo";
 import { RotatingBrain } from "@/components/site/RotatingBrain";
 
 function NotFoundComponent() {
@@ -31,8 +31,8 @@ function NotFoundComponent() {
       />
       <div className="glass relative max-w-lg rounded-3xl p-10 text-center">
         <Link to="/" className="mx-auto inline-flex items-center gap-2">
-          <HelioMark className="size-7" />
-          <span className="display text-xl tracking-tight text-foreground">Helio</span>
+          <MappleMark className="size-7" />
+          <span className="display text-xl tracking-tight text-foreground">Mapple</span>
         </Link>
         <p className="mt-6 text-[13px] font-medium text-solar">404 · Page not found</p>
         <h1 className="display mt-2 text-6xl text-silver-gradient sm:text-7xl">
@@ -107,15 +107,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Helio — The Company Brain" },
+      { title: "Mapple — The Company Brain" },
       {
         name: "description",
         content:
-          "Helio is a centralized, intelligent company brain — shared knowledge your team and AI tools can trust, with answers traced to sources.",
+          "Mapple is a centralized, intelligent company brain — shared knowledge your team and AI tools can trust, with answers traced to sources.",
       },
-      { name: "author", content: "Helio" },
+      { name: "author", content: "Mapple" },
       { name: "theme-color", content: "#000000" },
-      { property: "og:title", content: "Helio — The Company Brain" },
+      { property: "og:title", content: "Mapple — The Company Brain" },
       {
         property: "og:description",
         content:

@@ -15,14 +15,14 @@ import {
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — Helio" },
+      { title: "FAQ — Mapple" },
       {
         name: "description",
         content:
-          "Frequently asked questions about Helio, pricing, security, integrations, and getting started.",
+          "Frequently asked questions about Mapple, pricing, security, integrations, and getting started.",
       },
-      { property: "og:title", content: "Helio FAQ" },
-      { property: "og:description", content: "Answers to common questions about Helio." },
+      { property: "og:title", content: "Mapple FAQ" },
+      { property: "og:description", content: "Answers to common questions about Mapple." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -36,12 +36,12 @@ const topics = [
     title: "Product",
     items: [
       {
-        q: "What is Helio?",
-        a: "Helio is a centralized, intelligent company brain — a shared, continuously updated knowledge base that connects your tools and gives teams and AI tools verified, source-backed answers.",
+        q: "What is Mapple?",
+        a: "Mapple is a centralized, intelligent company brain — a shared, continuously updated knowledge base that connects your tools and gives teams and AI tools verified, source-backed answers.",
       },
       {
-        q: "Is Helio just another chatbot?",
-        a: "No. Helio is knowledge infrastructure. It focuses on connected context, memory over time, citations, permissions, and making the same trusted knowledge available to people and AI tools.",
+        q: "Is Mapple just another chatbot?",
+        a: "No. Mapple is knowledge infrastructure. It focuses on connected context, memory over time, citations, permissions, and making the same trusted knowledge available to people and AI tools.",
       },
       {
         q: "What are the three brain types?",
@@ -54,16 +54,16 @@ const topics = [
     title: "Integrations & AI tools",
     items: [
       {
-        q: "What sources can Helio connect to?",
+        q: "What sources can Mapple connect to?",
         a: "Examples include Slack, GitHub, Notion, Google Drive, CRMs, databases, and files like PDF, DOCX, PPTX, and CSV. Available integrations may expand during early access.",
       },
       {
-        q: "Can my AI tools use Helio?",
-        a: "Yes — Helio is designed to provide consistent company context to tools like ChatGPT, Claude, Cursor, Copilot, and custom agents via APIs and MCP.",
+        q: "Can my AI tools use Mapple?",
+        a: "Yes — Mapple is designed to provide consistent company context to tools like ChatGPT, Claude, Cursor, Copilot, and custom agents via APIs and MCP.",
       },
       {
         q: "Do we need to migrate our data?",
-        a: "No. Helio connects to where work already happens and keeps knowledge consistent without forcing a migration.",
+        a: "No. Mapple connects to where work already happens and keeps knowledge consistent without forcing a migration.",
       },
     ],
   },
@@ -77,7 +77,7 @@ const topics = [
       },
       {
         q: "How is data protected?",
-        a: "Helio uses encryption in transit (TLS) and at rest through underlying infrastructure, with multi-tenant separation and access controls. See the Security page for details and current status.",
+        a: "Mapple uses encryption in transit (TLS) and at rest through underlying infrastructure, with multi-tenant separation and access controls. See the Security page for details and current status.",
       },
     ],
   },
@@ -86,11 +86,11 @@ const topics = [
     title: "Pricing & access",
     items: [
       {
-        q: "How much does Helio cost?",
+        q: "How much does Mapple cost?",
         a: "Plans start at Free ($0), with Pro at $19/month and Business at $49/month during early access. Packaging may evolve as we learn from early customers.",
       },
       {
-        q: "Is there a free way to try Helio?",
+        q: "Is there a free way to try Mapple?",
         a: "Yes — you can start with the Free plan or join early access. Any trial periods or early-access terms will be stated clearly before you’re charged.",
       },
       {
@@ -127,7 +127,7 @@ function Faq() {
             <span className="text-solar-gradient">answered.</span>
           </>
         }
-        sub="Find quick answers about Helio. If you don’t see what you need, we’re easy to reach."
+        sub="Find quick answers about Mapple. If you don’t see what you need, we’re easy to reach."
       />
 
       <section className="px-4 py-12">
@@ -234,12 +234,12 @@ function Faq() {
                 </p>
               </Link>
               <a
-                href="mailto:hello@helio.example"
+                href="/contact"
                 className="rounded-2xl border border-glass-border bg-glass p-4 hover:bg-glass-strong"
               >
-                <p className="text-[15px] font-medium text-foreground">3. Email us</p>
+                <p className="text-[15px] font-medium text-foreground">3. Contact support</p>
                 <p className="mt-1 text-[13px] text-muted-foreground">
-                  hello@helio.example (placeholder in early access)
+                  Send a product or account question to Mapple.
                 </p>
               </a>
             </div>

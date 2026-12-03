@@ -21,13 +21,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Helio — Technology that redefines how your company remembers" },
+      { title: "Mapple — Technology that redefines how your company remembers" },
       {
         name: "description",
         content:
-          "Helio brings your company's knowledge, signals, and context into one living brain — so teams and AI can find trusted answers fast.",
+          "Mapple brings your company's knowledge, signals, and context into one living brain — so teams and AI can find trusted answers fast.",
       },
-      { property: "og:title", content: "Helio — Your company, remembered." },
+      { property: "og:title", content: "Mapple — Your company, remembered." },
       {
         property: "og:description",
         content:
@@ -96,7 +96,7 @@ function Home() {
         ))}
         <div className="relative z-10 mx-auto max-w-5xl text-center">
           <p className="animate-rise text-xs tracking-[0.35em] text-solar-soft/80 uppercase">
-            Helio · Company Brain
+            Mapple · Company Brain
           </p>
           <h1 className="animate-rise mt-5 text-[52px] font-semibold leading-[0.95] tracking-tight [animation-delay:120ms] sm:text-7xl md:text-[112px]">
             <span className="bg-gradient-to-b from-white via-white to-white/60 bg-clip-text text-transparent">
@@ -108,7 +108,7 @@ function Home() {
             </span>
           </h1>
           <p className="animate-rise mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-white/70 [animation-delay:260ms] sm:text-xl">
-            Helio unifies your company’s data, signals, and decisions into one living intelligence —
+            Mapple unifies your company’s data, signals, and decisions into one living intelligence —
             so teams and AI can interact with trusted knowledge, instantly.
           </p>
           <div className="animate-rise mt-10 flex flex-wrap items-center justify-center gap-3 [animation-delay:380ms] sm:gap-4">
@@ -147,7 +147,7 @@ function Home() {
               <span className="text-white/55">signals, not just files.</span>
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/65">
-              Bring documents, conversations, decisions, and context into one connected field. Helio
+              Bring documents, conversations, decisions, and context into one connected field. Mapple
               turns scattered inputs into a coherent company memory your people and tools can reason
               over.
             </p>
@@ -192,7 +192,7 @@ function Home() {
             </span>
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/65">
-            From quick questions to critical decisions, Helio keeps context connected across teams,
+            From quick questions to critical decisions, Mapple keeps context connected across teams,
             tools, and time — like a navigable map of what your company knows.
           </p>
         </Reveal>

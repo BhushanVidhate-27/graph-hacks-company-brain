@@ -34,7 +34,7 @@
 - SQLite and local originals support device mode. A local desktop account is
   separate from a hosted account; automatic sync does not exist.
 - Use user-owned bucket application keys, never provider login credentials.
-  Helio does not create free provider accounts on behalf of users or guarantee
+  Mapple does not create free provider accounts on behalf of users or guarantee
   that usage remains free.
 - Preserve `/helio-front` as the sole frontend. Retired `/frontend` and `/me`
   source has a recovery copy outside the repository; do not recreate parallel apps.

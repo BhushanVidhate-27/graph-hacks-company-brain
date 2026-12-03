@@ -1,6 +1,6 @@
 """app/retrieval.py — hybrid retrieval over canonical chunks.
 
-Helio keeps canonical text, chunks, facts, claims, evidence, approvals and
+Mapple keeps canonical text, chunks, facts, claims, evidence, approvals and
 decisions in PostgreSQL. This module adds pgvector similarity and lexical
 filtering on top of those rows; graph traversal remains in app/graph.py and
 is invoked by the agent loop. The results always include provenance and

@@ -81,10 +81,10 @@ def contact(req: ContactRequest, request: Request):
     if not mailer.configured():
         raise HTTPException(503, "This contact form is unavailable. Email contact.helio.brain@gmail.com directly.")
     try:
-        mailer.send(os.getenv("HELIO_SUPPORT_EMAIL") or os.environ["HELIO_SMTP_FROM"], "Helio website enquiry",
+        mailer.send(os.getenv("HELIO_SUPPORT_EMAIL") or os.environ["HELIO_SMTP_FROM"], "Mapple website enquiry",
                     f"From: {req.name}\nEmail: {address}\n\n{req.message}", reply_to=address)
     except Exception:
-        raise HTTPException(503, "Your message could not be delivered. Please try again or email Helio.")
+        raise HTTPException(503, "Your message could not be delivered. Please try again or email Mapple.")
     return {"ok": True, "message": "Your message was delivered."}
 
 
@@ -104,7 +104,7 @@ def forgot(req: EmailRequest, request: Request):
             conn.execute("INSERT INTO account_tokens (token_hash, user_id, purpose, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
                          (token_hash(token), user["id"], "password-reset", now, expires))
         try:
-            mailer.send(address, "Reset your Helio password",
+            mailer.send(address, "Reset your Mapple password",
                         "Use this link within 30 minutes to reset your password:\n\n" + app_url(request) + "/reset-password#token=" + token +
                         "\n\nIf you did not request this, ignore this email.")
         except Exception:
@@ -151,7 +151,7 @@ def invite(req: InviteRequest, request: Request):
     if req.role not in ROLE_OPTIONS:
         raise HTTPException(422, "Choose admin, editor, reader or billing.")
     if store.get_user_by_email(address):
-        raise HTTPException(409, "That email already has a Helio account. Use a different email for this invitation.")
+        raise HTTPException(409, "That email already has a Mapple account. Use a different email for this invitation.")
     # Serialize invitation allocation per account so concurrent invites cannot exceed seats.
     with store.connect() as conn:
         if db.backend() == "postgres":
@@ -175,7 +175,7 @@ def invite(req: InviteRequest, request: Request):
     delivered = False
     if mailer.configured():
         try:
-            mailer.send(address, "Your Helio invitation", f"You have been invited to {identity.account['name']}.\n\nCreate your account here within seven days:\n{url}")
+            mailer.send(address, "Your Mapple invitation", f"You have been invited to {identity.account['name']}.\n\nCreate your account here within seven days:\n{url}")
             delivered = True
         except Exception:
             pass  # The owner can copy the link; never claim email was sent.
@@ -217,7 +217,7 @@ def accept_invite(req: AcceptRequest, request: Request, response: Response):
     with store.connect() as conn:
         invite = valid_invite(conn, req.token, lock=True)
         if conn.execute("SELECT id FROM users WHERE email = ?", (invite["email"],)).fetchone():
-            raise HTTPException(409, "This email already has a Helio account. Contact the account owner.")
+            raise HTTPException(409, "This email already has a Mapple account. Contact the account owner.")
         if conn.execute("UPDATE workspace_members SET accepted_at = ? WHERE id = ? AND accepted_at IS NULL", (store.now_iso(), invite["id"])).rowcount != 1:
             raise HTTPException(400, "This invitation has already been used.")
         subscription = conn.execute("SELECT plan, status FROM subscriptions WHERE account_id = ?", (invite["account_id"],)).fetchone()

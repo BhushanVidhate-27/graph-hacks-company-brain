@@ -1,6 +1,6 @@
 # Launch backlog and future plan
 
-Use this ordered backlog for Helio. It replaces generic stack shopping with
+Use this ordered backlog for Mapple. It replaces generic stack shopping with
 product-specific acceptance criteria. Costs and provider free allowances are
 not guaranteed; set explicit operating budgets.
 

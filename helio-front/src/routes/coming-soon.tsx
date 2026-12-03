@@ -12,13 +12,13 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/coming-soon")({
   head: () => ({
     meta: [
-      { title: "Coming soon — Helio" },
+      { title: "Coming soon — Mapple" },
       {
         name: "description",
         content:
-          "Helio is building a shared, intelligent company brain. Sign up for early access and launch updates.",
+          "Mapple is building a shared, intelligent company brain. Sign up for early access and launch updates.",
       },
-      { property: "og:title", content: "Helio — Coming soon" },
+      { property: "og:title", content: "Mapple — Coming soon" },
       {
         property: "og:description",
         content: "A company brain for teams and AI tools. Get early access updates.",
@@ -43,7 +43,7 @@ function ComingSoon() {
       await request("/api/contact", {
         name: "Product updates request",
         email: String(fields.get("email") || ""),
-        message: "Please contact me about Helio product availability and future updates.",
+        message: "Please contact me about Mapple product availability and future updates.",
       });
       setDone(true);
       toast.success("Your request was delivered.");
@@ -65,7 +65,7 @@ function ComingSoon() {
             <span className="text-solar-gradient">almost ready.</span>
           </>
         }
-        sub="We’re building Helio — a centralized, continuously updated knowledge layer that helps teams and AI tools work from the same trusted context."
+        sub="We’re building Mapple — a centralized, continuously updated knowledge layer that helps teams and AI tools work from the same trusted context."
       />
 
       <section className="px-4 py-12">
@@ -74,7 +74,7 @@ function ComingSoon() {
             <Sparkles className="size-6 text-solar" strokeWidth={1.6} />
             <h2 className="display mt-8 text-4xl text-foreground">What’s coming</h2>
             <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
-              Helio connects the tools your company already uses, understands relationships between
+              Mapple connects the tools your company already uses, understands relationships between
               people, projects, and decisions, remembers how knowledge changes, and delivers answers
               backed by sources — for your team and for AI tools like ChatGPT, Claude, Cursor, and
               custom agents.

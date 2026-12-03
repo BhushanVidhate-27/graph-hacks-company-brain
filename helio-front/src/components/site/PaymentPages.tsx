@@ -80,7 +80,7 @@ function checkoutError(error: unknown): string {
     error instanceof ApiError &&
     ["billing_not_configured", "missing_price", "invalid_amount"].includes(error.code || "")
   )
-    return "Payments are not available for this plan yet. Please contact Helio or try again later.";
+    return "Payments are not available for this plan yet. Please contact Mapple or try again later.";
   return error instanceof Error ? error.message : "Could not start checkout. Please try again.";
 }
 function selectedPlan(): PlanId | null {
@@ -163,7 +163,7 @@ export function PricingPage() {
                     }
                   >
                     {plan.id === "enterprise"
-                      ? "Contact Helio"
+                      ? "Contact Mapple"
                       : plan.id === "free"
                         ? "Start free"
                         : "Choose " + plan.name}
@@ -172,7 +172,7 @@ export function PricingPage() {
               ))}
             </div>
             <p className="form-help">
-              Current prices and limits come from the Helio service. Provider storage charges are
+              Current prices and limits come from the Mapple service. Provider storage charges are
               separate. Taxes and any provider-supported discounts are shown in secure checkout.
             </p>
           </>
@@ -219,7 +219,7 @@ export function CheckoutPage() {
         const order = await api.razorpay.order(plan.id, false);
         if (order.manual_activation)
           throw new Error(
-            "Automatic checkout is not available for this plan yet. Contact Helio before making a payment.",
+            "Automatic checkout is not available for this plan yet. Contact Mapple before making a payment.",
           );
         if (order.url) {
           location.assign(paymentUrl(order.url));
@@ -237,7 +237,7 @@ export function CheckoutPage() {
             order_id: order.order_id,
             amount: order.amount,
             currency: order.currency,
-            name: "Helio",
+            name: "Mapple",
             description:
               plan.name + (billing?.subscriptions ? " subscription" : " · 30 days of access"),
             prefill: order.prefill,
@@ -280,8 +280,8 @@ export function CheckoutPage() {
     <>
       <PageHero
         eyebrow="Secure payment"
-        title="Your next step with Helio."
-        sub="Review your plan, then continue to the payment provider. Helio never asks you to enter card details here."
+        title="Your next step with Mapple."
+        sub="Review your plan, then continue to the payment provider. Mapple never asks you to enter card details here."
       />
       <div className="shell page-content">
         {catalog.isPending || session.isPending ? (
@@ -343,7 +343,7 @@ export function CheckoutPage() {
                 <p className="notice">
                   Payments are not available on this deployment yet.{" "}
                   <a href="/contact" className="text-link">
-                    Contact Helio
+                    Contact Mapple
                   </a>
                   .
                 </p>

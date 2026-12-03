@@ -7,16 +7,16 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/affiliates")({
   head: () => ({
     meta: [
-      { title: "Affiliates — Partner with Helio" },
+      { title: "Affiliates — Partner with Mapple" },
       {
         name: "description",
         content:
-          "Join the Helio affiliate program: who it’s for, how commissions work, and how to apply.",
+          "Join the Mapple affiliate program: who it’s for, how commissions work, and how to apply.",
       },
-      { property: "og:title", content: "Helio Affiliate Program" },
+      { property: "og:title", content: "Mapple Affiliate Program" },
       {
         property: "og:description",
-        content: "Earn by referring teams to Helio — simple steps, clear rewards.",
+        content: "Earn by referring teams to Mapple — simple steps, clear rewards.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/affiliates")({
 });
 
 const steps = [
-  { n: "1", title: "Apply", body: "Tell us about your audience and how you plan to share Helio." },
+  { n: "1", title: "Apply", body: "Tell us about your audience and how you plan to share Mapple." },
   {
     n: "2",
     title: "Get your link & resources",
@@ -34,8 +34,8 @@ const steps = [
   },
   {
     n: "3",
-    title: "Share Helio",
-    body: "Recommend Helio to teams who need a shared, trusted company brain.",
+    title: "Share Mapple",
+    body: "Recommend Mapple to teams who need a shared, trusted company brain.",
   },
   {
     n: "4",
@@ -51,7 +51,7 @@ function Affiliates() {
         eyebrow="Affiliates"
         title={
           <>
-            Share Helio.
+            Share Mapple.
             <br />
             <span className="text-solar-gradient">Earn for referrals.</span>
           </>

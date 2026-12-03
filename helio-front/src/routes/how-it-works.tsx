@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
     meta: [
-      { title: "How Helio works — Connect, understand, remember, answer" },
+      { title: "How Mapple works — Connect, understand, remember, answer" },
       {
         name: "description",
         content:
-          "Helio connects your tools, understands how information relates, remembers how it changes, and answers with sources.",
+          "Mapple connects your tools, understands how information relates, remembers how it changes, and answers with sources.",
       },
-      { property: "og:title", content: "How Helio works" },
+      { property: "og:title", content: "How Mapple works" },
       {
         property: "og:description",
         content: "Connect. Understand. Remember. Answer. Four steps to a company brain.",

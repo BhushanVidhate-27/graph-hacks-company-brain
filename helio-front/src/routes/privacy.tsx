@@ -6,16 +6,16 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy & Legal — Helio" },
+      { title: "Privacy & Legal — Mapple" },
       {
         name: "description",
         content:
-          "Helio’s privacy policy, terms of service, and cookie policy — what data is collected, how it’s used, and how to contact us.",
+          "Mapple’s privacy policy, terms of service, and cookie policy — what data is collected, how it’s used, and how to contact us.",
       },
-      { property: "og:title", content: "Helio Privacy & Legal" },
+      { property: "og:title", content: "Mapple Privacy & Legal" },
       {
         property: "og:description",
-        content: "Privacy policy, terms of service, and cookie policy for Helio.",
+        content: "Privacy policy, terms of service, and cookie policy for Mapple.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -38,16 +38,16 @@ function Privacy() {
             <span className="text-solar-gradient">and cookies.</span>
           </>
         }
-        sub="Clear information about how Helio handles data, governs use of the service, and uses cookies."
+        sub="Clear information about how Mapple handles data, governs use of the service, and uses cookies."
       />
 
       <section className="px-4 py-8">
         <Reveal className="glass-strong mx-auto max-w-4xl rounded-[28px] p-6 sm:p-8">
           <p className="text-[13px] font-medium text-solar">Plain-language summary</p>
           <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">
-            We collect the information needed to provide and improve Helio, secure accounts, and
+            We collect the information needed to provide and improve Mapple, secure accounts, and
             respond to requests. We don’t sell personal data. Company knowledge you connect is used
-            to provide Helio’s service to your organization, with access controls and tenant
+            to provide Mapple’s service to your organization, with access controls and tenant
             separation. You can contact us to ask questions or request data-related help. Details
             are in the policies below.
           </p>
@@ -67,13 +67,13 @@ function Privacy() {
                 <span className="text-foreground">What we collect.</span> We may collect information
                 you provide (such as name, work email, company, and messages), account and usage
                 data needed to operate the service, and — when you connect them — content and
-                metadata from sources you authorize Helio to access.
+                metadata from sources you authorize Mapple to access.
               </p>
               <p>
                 <span className="text-foreground">How we use it.</span> To provide, maintain, and
-                improve Helio; to authenticate users and enforce permissions; to connect and process
-                authorized knowledge sources; to respond to support and early-access requests; and
-                to keep the service secure and reliable.
+                improve Mapple; to authenticate users and enforce permissions; to connect and
+                process authorized knowledge sources; to respond to support and early-access
+                requests; and to keep the service secure and reliable.
               </p>
               <p>
                 <span className="text-foreground">How long we keep it.</span> We retain information
@@ -90,7 +90,7 @@ function Privacy() {
               </p>
               <p>
                 <span className="text-foreground">Sharing.</span> We may share data with service
-                providers who help us operate Helio (e.g. hosting, infrastructure, communications),
+                providers who help us operate Mapple (e.g. hosting, infrastructure, communications),
                 under appropriate safeguards, and when required by law. We do not sell personal
                 data.
               </p>
@@ -99,30 +99,30 @@ function Privacy() {
 
           <Reveal id="terms" delay={60} className="glass rounded-[32px] p-8 sm:p-10">
             <p className="eyebrow">Terms of service</p>
-            <h2 className="display mt-3 text-4xl text-foreground">Using Helio</h2>
+            <h2 className="display mt-3 text-4xl text-foreground">Using Mapple</h2>
             <div className="mt-6 space-y-5 text-[15px] leading-relaxed text-muted-foreground">
               <p>
-                <span className="text-foreground">Agreement.</span> By accessing or using Helio, you
-                agree to these terms and any applicable policies. If you use Helio on behalf of an
-                organization, you represent that you have authority to bind that organization.
+                <span className="text-foreground">Agreement.</span> By accessing or using Mapple,
+                you agree to these terms and any applicable policies. If you use Mapple on behalf of
+                an organization, you represent that you have authority to bind that organization.
               </p>
               <p>
                 <span className="text-foreground">User responsibilities.</span> You are responsible
-                for your account, the accuracy of information you provide, and for using Helio in
+                for your account, the accuracy of information you provide, and for using Mapple in
                 compliance with applicable laws and your organization’s policies. You must only
                 connect sources and data you are authorized to use.
               </p>
               <p>
                 <span className="text-foreground">Acceptable use.</span> You may not misuse the
                 service, attempt unauthorized access, interfere with security or operation, or use
-                Helio to process or distribute unlawful content. We may suspend or terminate access
+                Mapple to process or distribute unlawful content. We may suspend or terminate access
                 for violations or security risks.
               </p>
               <p>
-                <span className="text-foreground">Service and liability.</span> Helio is provided on
-                an “as available” basis during early access and may change over time. To the maximum
-                extent permitted by law, Helio and its providers disclaim warranties not expressly
-                stated and limit liability as allowed by applicable law and any governing
+                <span className="text-foreground">Service and liability.</span> Mapple is provided
+                on an “as available” basis during early access and may change over time. To the
+                maximum extent permitted by law, Mapple and its providers disclaim warranties not
+                expressly stated and limit liability as allowed by applicable law and any governing
                 agreements.
               </p>
             </div>
@@ -178,14 +178,12 @@ function Privacy() {
             <p className="eyebrow">Contact</p>
             <h2 className="display mt-3 text-4xl text-foreground">Legal & privacy enquiries</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-              For privacy, data, or legal questions, contact us at{" "}
-              <span className="text-foreground">legal@helio.example</span> (placeholder during early
-              access) or reach out through our early access form and include “Legal/Privacy” in your
-              message. We’ll direct your request to the right place.
+              For privacy, data, or legal questions, use our contact form and include
+              “Legal/Privacy” in your message. We’ll direct your request to the right place.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link to="/access">Contact via early access</Link>
+                <Link to="/contact">Contact Mapple</Link>
               </Button>
               <Button asChild size="lg" variant="glass">
                 <Link to="/security">View security</Link>

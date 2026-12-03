@@ -5,10 +5,10 @@ import { siteDirectory } from "@/lib/site-directory";
 export const Route = createFileRoute("/pages")({
   head: () => ({
     meta: [
-      { title: "All pages — Helio" },
+      { title: "All pages — Mapple" },
       {
         name: "description",
-        content: "Explore every Helio product, company, resource and trust page in one place.",
+        content: "Explore every Mapple product, company, resource and trust page in one place.",
       },
     ],
   }),
@@ -18,7 +18,7 @@ function Pages() {
   return (
     <>
       <PageHero
-        eyebrow="Explore Helio"
+        eyebrow="Explore Mapple"
         title="All the pages. One place."
         sub="Find product details, company information, resources and account services."
       />
@@ -45,15 +45,15 @@ function Pages() {
         <div className="directory-support">
           <div>
             <h2>Contact & support</h2>
-            <p>Helio — the company brain. Shared knowledge for your team and AI tools.</p>
-            <Link to="/contact">Contact Helio</Link>
+            <p>Mapple — the company brain. Shared knowledge for your team and AI tools.</p>
+            <Link to="/contact">Contact Mapple</Link>
             <Link to="/workspace">Open your workspace</Link>
           </div>
           <div>
             <h2>More information</h2>
             <Link to="/security">Security & trust details on request</Link>
             <Link to="/status">Service status</Link>
-            <p>© {new Date().getFullYear()} Helio</p>
+            <p>© {new Date().getFullYear()} Mapple</p>
             <p className="directory-note">
               Social profiles will be listed here when they are available.
             </p>

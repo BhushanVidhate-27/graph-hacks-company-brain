@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/brains")({
   head: () => ({
     meta: [
-      { title: "Brains — Personal, Company, and Agent memory" },
+      { title: "Brains — Personal, Company, and Agent memory — Mapple" },
       {
         name: "description",
         content:
-          "Helio supports Personal, Company, and Agent brains so individuals, teams, and AI agents can work from the right context.",
+          "Mapple supports Personal, Company, and Agent brains so individuals, teams, and AI agents can work from the right context.",
       },
-      { property: "og:title", content: "Helio Brains — Three ways to remember" },
+      { property: "og:title", content: "Mapple Brains — Three ways to remember" },
       {
         property: "og:description",
         content: "Personal, Company, and Agent brains built on shared, trusted knowledge.",
@@ -66,7 +66,7 @@ function Brains() {
             <span className="text-solar-gradient">One source of truth.</span>
           </>
         }
-        sub="Helio keeps knowledge consistent for people, organizations, and AI agents — each with the right scope of context."
+        sub="Mapple keeps knowledge consistent for people, organizations, and AI agents — each with the right scope of context."
       />
 
       <section className="px-4 py-12">
@@ -110,7 +110,7 @@ function Brains() {
             <span className="text-solar-gradient">A living foundation for company knowledge.</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">
-            Helio becomes the layer your people and AI tools use to understand your company — with
+            Mapple becomes the layer your people and AI tools use to understand your company — with
             evidence-backed facts, clear relationships, and strict separation between tenants.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">

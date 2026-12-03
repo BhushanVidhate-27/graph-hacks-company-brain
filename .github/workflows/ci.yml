@@ -1,4 +1,4 @@
-name: Helio CI
+name: Mapple CI
 
 on:
   push:

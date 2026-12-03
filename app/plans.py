@@ -1,4 +1,4 @@
-"""app/plans.py - the single source of truth for Helio's SaaS plans.
+"""app/plans.py - the single source of truth for Mapple's SaaS plans.
 
 Everything that needs to know what a plan costs, what it includes, or how many
 questions it allows reads this module. The marketing site fetches the same

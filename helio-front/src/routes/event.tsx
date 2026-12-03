@@ -7,17 +7,17 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/event")({
   head: () => ({
     meta: [
-      { title: "Helio Early Access Briefing — Event" },
+      { title: "Mapple Early Access Briefing — Event" },
       {
         name: "description",
         content:
-          "Join the Helio Early Access Briefing: a live online session on building a company brain with shared, verified knowledge for teams and AI tools.",
+          "Join the Mapple Early Access Briefing: a live online session on building a company brain with shared, verified knowledge for teams and AI tools.",
       },
-      { property: "og:title", content: "Helio Early Access Briefing" },
+      { property: "og:title", content: "Mapple Early Access Briefing" },
       {
         property: "og:description",
         content:
-          "A live online briefing on Helio’s company brain — what it is, who it’s for, and how to get early access.",
+          "A live online briefing on Mapple’s company brain — what it is, who it’s for, and how to get early access.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -34,7 +34,7 @@ const agenda = [
   },
   {
     time: "10:15",
-    title: "Helio overview",
+    title: "Mapple overview",
     detail: "Company, Personal, and Agent brains — one trusted knowledge layer.",
   },
   {
@@ -56,17 +56,17 @@ const agenda = [
 
 const hosts = [
   {
-    name: "Helio Product Team",
+    name: "Mapple Product Team",
     role: "Host · Product & vision",
-    bio: "Walks through the company brain concept, product direction, and how Helio fits into real team workflows.",
+    bio: "Walks through the company brain concept, product direction, and how Mapple fits into real team workflows.",
   },
   {
-    name: "Helio Engineering Team",
+    name: "Mapple Engineering Team",
     role: "Presenter · Architecture",
-    bio: "Explains how Helio connects sources, keeps knowledge structured over time, and serves trusted context to people and AI tools.",
+    bio: "Explains how Mapple connects sources, keeps knowledge structured over time, and serves trusted context to people and AI tools.",
   },
   {
-    name: "Helio Customer Team",
+    name: "Mapple Customer Team",
     role: "Facilitator · Early access",
     bio: "Covers onboarding, connected apps, team setup, and what early access participants can expect.",
   },
@@ -79,7 +79,7 @@ function EventPage() {
         eyebrow="Event"
         title={
           <>
-            Helio Early Access
+            Mapple Early Access
             <br />
             <span className="text-solar-gradient">Briefing</span>
           </>
@@ -101,11 +101,11 @@ function EventPage() {
           <Reveal className="glass rounded-[32px] p-8 sm:p-10">
             <p className="eyebrow">About this event</p>
             <h2 className="display mt-4 text-4xl text-foreground sm:text-5xl">
-              What Helio is building — and why
+              What Mapple is building — and why
             </h2>
             <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">
               Company knowledge is scattered across docs, chats, tickets, CRMs, and people’s heads.
-              Helio brings it into one centralized, continuously updated company brain so teams and
+              Mapple brings it into one centralized, continuously updated company brain so teams and
               AI tools can get contextual answers backed by sources.
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -119,7 +119,7 @@ function EventPage() {
               <div className="rounded-2xl border border-glass-border bg-glass p-4">
                 <p className="text-[13px] font-medium text-foreground">What you’ll get</p>
                 <p className="mt-2 text-[14px] text-muted-foreground">
-                  A clear view of Helio’s product direction, integrations, trust model, and how to
+                  A clear view of Mapple’s product direction, integrations, trust model, and how to
                   join early access for your organization.
                 </p>
               </div>

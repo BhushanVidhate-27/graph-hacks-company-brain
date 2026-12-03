@@ -1,4 +1,4 @@
-# Helio operating handbook
+# Mapple operating handbook
 
 Reviewed: 2026-12-03. This is the documentation source prepared for publication
 to Notion. The current frontend is live on Render; production database and
@@ -7,7 +7,7 @@ No production credentials or customer documents belong in this handbook.
 
 ## Start here
 
-Helio helps people, AI agents and teams retrieve knowledge from their own
+Mapple helps people, AI agents and teams retrieve knowledge from their own
 sources. The first useful workflow is: create a brain, add a document, retrieve
 a relevant passage, and open its original source.
 
@@ -43,7 +43,7 @@ More detailed engineering references:
 
 ## Suggested Notion structure
 
-Create a private **Helio — Product & Operations** parent page with the pages
+Create a private **Mapple — Product & Operations** parent page with the pages
 above. Add a Tasks database with: title, area, status, priority, owner, milestone,
 acceptance criteria, evidence link, and last reviewed date. Add an Incidents
 database with severity, impact, timeline, owner, resolution and follow-up tasks.
