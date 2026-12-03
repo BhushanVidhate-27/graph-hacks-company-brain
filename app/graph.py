@@ -28,6 +28,7 @@ from __future__ import annotations
 import contextvars
 import os
 import re
+from functools import lru_cache
 from typing import Any
 
 from dotenv import load_dotenv
@@ -107,15 +108,22 @@ STALE_DAYS = 90
 
 
 def _falkor_client():
-    """Connect to FalkorDB using the same env contract as the read path."""
-    kwargs = {"host": HOST, "port": PORT}
     ssl_on = os.getenv("FALKORDB_SSL", "").strip().lower() in ("1", "true", "yes", "on")
+    return _pooled_client(HOST, PORT, USERNAME, PASSWORD, ssl_on)
+
+
+@lru_cache(maxsize=4)
+def _pooled_client(host, port, username, password, ssl_on):
+    """Reuse a bounded thread-safe Redis pool; graph names remain per request."""
+    kwargs = {"host": host, "port": port, "max_connections": 16,
+              "socket_connect_timeout": 5, "socket_timeout": 30, "health_check_interval": 30}
     if ssl_on:
         kwargs["ssl"] = True
-    if USERNAME:
-        kwargs["username"] = USERNAME
-    if PASSWORD:
-        kwargs["password"] = PASSWORD
+        kwargs["ssl_check_hostname"] = True
+    if username:
+        kwargs["username"] = username
+    if password:
+        kwargs["password"] = password
     return FalkorDB(**kwargs)
 
 
@@ -824,7 +832,7 @@ def search_content(question: str, limit: int = 8) -> dict[str, Any]:
         return {"rows": [], "trail": [], "count": 0, "error": "no tenant context set"}
     try:
         from app import retrieval  # lazy to avoid import cycles
-        result = retrieval.hybrid_search(account_id, question, limit=limit)
+        result = retrieval.hybrid_search(account_id, question, workspace_id=get_current_workspace(), limit=limit)
     except Exception as exc:  # noqa: BLE001 - surfaced to agent as empty/error payload
         return {"rows": [], "trail": [], "count": 0, "error": f"{type(exc).__name__}: {exc}"}
 

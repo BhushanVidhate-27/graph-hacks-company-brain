@@ -25,7 +25,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from app import db, plans
+from app import db, plans, vault
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / "data" / "helio.db"
 SESSION_COOKIE = "helio_session"
@@ -96,7 +96,7 @@ def create_account_with_owner(
     user_id = new_id("usr")
     created = now_iso()
 
-    with connect() as conn:
+    with db.tenant_context(account_id), connect() as conn:
         slug = _unique_slug(conn, account_name)
         conn.execute(
             "INSERT INTO accounts (id, name, slug, created_at) VALUES (?, ?, ?, ?)",
@@ -163,7 +163,7 @@ def set_stripe_customer(account_id: str, customer_id: str) -> None:
 
 def list_workspaces(account_id: str) -> list[dict[str, Any]]:
     """Return every workspace owned by an account, creating the default."""
-    with connect() as conn:
+    with db.tenant_context(account_id), connect() as conn:
         rows = conn.execute(
             """
             SELECT id, tenant_id, account_id, name, is_default, graph_name,
@@ -236,7 +236,10 @@ def get_workspace(account_id: str, workspace_id: str | None = None) -> dict[str,
 
 def resolve_workspace_id(account_id: str, workspace_id: str | None = None) -> str:
     """Return a verified workspace ID for server-side graph/RLS context."""
-    return str((get_workspace(account_id, workspace_id) or {}).get("id") or default_workspace_id(account_id))
+    workspace = get_workspace(account_id, workspace_id)
+    if workspace is None:
+        raise ValueError("Workspace not found for this account.")
+    return str(workspace["id"])
 
 
 def get_user(user_id: str) -> dict[str, Any] | None:
@@ -345,7 +348,9 @@ def delete_user_sessions(user_id: str) -> None:
 # --------------------------------------------------------------------------- #
 
 
-def create_api_key(account_id: str, user_id: str, name: str) -> tuple[str, dict[str, Any]]:
+def create_api_key(account_id: str, user_id: str, name: str, *, workspace_id: str | None = None) -> tuple[str, dict[str, Any]]:
+    if workspace_id:
+        resolve_workspace_id(account_id, workspace_id)
     key_id = new_id("key")
     secret = secrets.token_urlsafe(24)
     plaintext = f"helio_{secret}"
@@ -368,17 +373,19 @@ def create_api_key(account_id: str, user_id: str, name: str) -> tuple[str, dict[
             """,
             (key_id,),
         ).fetchone()
-    return plaintext, dict(row)
+        if workspace_id:
+            conn.execute("INSERT INTO api_key_scopes (key_id, workspace_id) VALUES (?, ?)", (key_id, workspace_id))
+    return plaintext, {**dict(row), "workspace_id": workspace_id}
 
 
 def list_api_keys(account_id: str) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute(
             """
-            SELECT id, name, prefix, created_at, last_used_at, revoked_at
-            FROM api_keys
-            WHERE account_id = ?
-            ORDER BY created_at DESC
+            SELECT k.id, k.name, k.prefix, k.created_at, k.last_used_at, k.revoked_at, s.workspace_id
+            FROM api_keys k LEFT JOIN api_key_scopes s ON s.key_id = k.id
+            WHERE k.account_id = ?
+            ORDER BY k.created_at DESC
             """,
             (account_id,),
         ).fetchall()
@@ -403,8 +410,9 @@ def find_api_key(token: str) -> dict[str, Any] | None:
     with connect() as conn:
         row = conn.execute(
             """
-            SELECT k.id AS key_id, k.account_id, k.user_id, k.name
+            SELECT k.id AS key_id, k.account_id, k.user_id, k.name, s.workspace_id
             FROM api_keys k
+            LEFT JOIN api_key_scopes s ON s.key_id = k.id
             WHERE k.key_hash = ? AND k.revoked_at IS NULL
             """,
             (_hash_token(token),),
@@ -465,7 +473,11 @@ def get_subscription(account_id: str) -> dict[str, Any]:
     sub = dict(row)
     # Lazy trial expiry: a trialing subscription whose period has passed
     # falls back to free/active until Stripe/webhook state changes it.
-    if sub.get("status") == "trialing" and _is_instant_past(sub.get("current_period_end")):
+    expiring_access = sub.get("status") == "trialing" or (
+        sub.get("status") == "active" and not sub.get("stripe_subscription_id")
+        and get_active_payment_subscription(account_id) is None
+    )
+    if expiring_access and _is_instant_past(sub.get("current_period_end")):
         now = now_iso()
         with connect() as conn:
             conn.execute(
@@ -759,6 +771,18 @@ def _parse_json(value: str | None, default: Any) -> Any:
         return default
 
 
+def _integration_config(value: str | None) -> dict[str, Any]:
+    if value and value.startswith("fernet:"):
+        return vault.unseal(value[len("fernet:"):])
+    return _parse_json(value, {})
+
+
+def _stored_integration_config(value: dict[str, Any]) -> str:
+    if os.getenv("HELIO_CREDENTIAL_KEYS") or os.getenv("HELIO_ENV") == "production":
+        return "fernet:" + vault.seal(value)
+    return json.dumps(value)
+
+
 def list_integrations(account_id: str) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute(
@@ -774,7 +798,7 @@ def list_integrations(account_id: str) -> list[dict[str, Any]]:
     items = []
     for row in rows:
         item = dict(row)
-        item["config"] = _parse_json(item.get("config"), {})
+        item["config"] = _integration_config(item.get("config"))
         items.append(item)
     return items
 
@@ -793,7 +817,7 @@ def get_integration(account_id: str, integration_id: str) -> dict[str, Any] | No
     if row is None:
         return None
     item = dict(row)
-    item["config"] = _parse_json(item.get("config"), {})
+    item["config"] = _integration_config(item.get("config"))
     return item
 
 
@@ -819,7 +843,7 @@ def upsert_integration(
             if existing is None:
                 integration_id = None
             else:
-                merged_config = _parse_json(existing["config"], {})
+                merged_config = _integration_config(existing["config"])
                 merged_config.update(config)
                 config = merged_config
         if not integration_id:
@@ -837,7 +861,7 @@ def upsert_integration(
                     provider,
                     name.strip()[:80] or provider,
                     status,
-                    json.dumps(config),
+                    _stored_integration_config(config),
                     last_sync_at,
                     last_error,
                     now,
@@ -857,7 +881,7 @@ def upsert_integration(
                     provider,
                     name.strip()[:80] or provider,
                     status,
-                    json.dumps(config),
+                    _stored_integration_config(config),
                     last_sync_at,
                     last_error,
                     now,

@@ -40,7 +40,9 @@ def account(tmp_path, monkeypatch):
         name="Owner",
         password_hash="x",
     )
-    return created["account"]
+    account = created["account"]
+    store.upsert_payment_subscription("sub_test_1", account["id"], plan="starter", status="created")
+    return account
 
 
 def _event(name: str, entity: dict) -> bytes:

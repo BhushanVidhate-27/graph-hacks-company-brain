@@ -20,6 +20,7 @@ env/
 # Secrets — never commit these (the deploy uses them)
 .env
 .env.*
+!.env.example
 
 # Tooling
 .pytest_cache/
@@ -47,4 +48,7 @@ dist/
 .output/
 .tanstack/
 .wrangler/
-site/
+/site/
+
+# Local agent packages are editor tooling, not application source.
+.agents/

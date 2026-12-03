@@ -59,6 +59,7 @@ VIA_EDGES = frozenset(
         "DEPENDS_ON",
         "MEMBER_OF",
         "ON_CALL",
+        "HAS_ROTATION",
     }
 )
 TYPES = frozenset(
@@ -306,16 +307,18 @@ def _check_on_call(team, _mp) -> None:
             assert row["week_start"] is None
     for tr in r["trail"]:
         assert set(tr) == TRAIL_KEYS
-        assert tr["via_edge"] == "ON_CALL"
+        expected_edge = "ON_CALL" if tr["name"] in r["on_call"] else "HAS_ROTATION"
+        assert tr["via_edge"] == expected_edge
 
 
 def _check_decisions_about(payload, _mp) -> None:
     keyword, required_id, expected_count = payload
     r = graph.decisions_about(keyword)
     assert r["keyword"] == keyword
-    assert r["trail"] == []
     assert r["count"] == len(r["rows"])
     ids = [row["id"] for row in r["rows"]]
+    assert {item["name"] for item in r["trail"]} == set(ids)
+    assert all(set(item) == TRAIL_KEYS and item["type"] == "Decision" for item in r["trail"])
     for row in r["rows"]:
         # status/author/superseded_by were added so this call can answer "is it
         # still current?" and "who decided?" — it used to return only

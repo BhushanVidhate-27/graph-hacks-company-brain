@@ -16,7 +16,7 @@ Why same-origin matters, twice:
     the SSE response. A proxy that buffers turns a working local stream into a
     dead production one.
 
-`site/` is the TanStack Start build of `final front saas`, produced by the `site`
+`site/` is the TanStack Start build of `helio-front`, produced by the `site`
 stage of the Dockerfile. The app is built in SPA mode: the build emits
 `_shell.html` plus hashed client assets, and every route renders in the browser.
 There is no Node runtime behind it, so this process is still the only thing that
@@ -38,8 +38,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 
-# Overridable so a local `bun run build` in `final front saas` can be served
-# without rebuilding the image.
+# Production Docker serves site/; local development serves the maintained build.
 SITE_DIR = Path(os.getenv("HELIO_SITE_DIR", "site"))
 
 
@@ -63,14 +62,24 @@ class SiteFiles(StaticFiles):
         if stat_result and stat.S_ISREG(stat_result.st_mode):
             return await super().get_response(path, scope)
 
+        # Prerendered Vite routes are directories with index.html. Serve them
+        # directly so StaticFiles' slash redirect cannot loop with canonical URLs.
+        if stat_result and stat.S_ISDIR(stat_result.st_mode):
+            full, index_stat = await anyio.to_thread.run_sync(self.lookup_path, f"{path.rstrip('/')}/index.html".lstrip("/"))
+            if index_stat and stat.S_ISREG(index_stat.st_mode):
+                return self.file_response(full, index_stat, scope)
+
+        if path.startswith(("api/", "mcp")):
+            from starlette.exceptions import HTTPException
+            raise HTTPException(404)
+
         last_segment = path.rsplit("/", 1)[-1]
         is_client_route = last_segment in ("", ".") or "." not in last_segment
         if is_client_route:
-            shell_full, shell_stat = await anyio.to_thread.run_sync(
-                self.lookup_path, "_shell.html"
-            )
-            if shell_stat and stat.S_ISREG(shell_stat.st_mode):
-                return self.file_response(shell_full, shell_stat, scope)
+            for shell in ("_shell.html", "index.html"):
+                shell_full, shell_stat = await anyio.to_thread.run_sync(self.lookup_path, shell)
+                if shell_stat and stat.S_ISREG(shell_stat.st_mode):
+                    return self.file_response(shell_full, shell_stat, scope)
 
         return await super().get_response(path, scope)
 
@@ -87,14 +96,15 @@ CSP = (
     "object-src 'none'; "
     "frame-ancestors 'none'; "
     "form-action 'self' mailto:; "
-    "img-src 'self' data:; "
+    "img-src 'self' data: https://*.razorpay.com; "
     "font-src 'self' https://fonts.gstatic.com; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     # TanStack Start's SPA shell embeds its hydration bootstrap inline. There is
     # no user-controlled data in that script, and every other source stays
     # restricted to this origin.
-    "script-src 'self' 'unsafe-inline'; "
-    "connect-src 'self'"
+    "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com; "
+    "frame-src https://*.razorpay.com; "
+    "connect-src 'self' https://*.razorpay.com"
 )
 
 

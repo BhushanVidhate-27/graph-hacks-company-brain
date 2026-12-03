@@ -253,6 +253,7 @@ def _checkout_event(account_id: str) -> bytes:
             "type": "checkout.session.completed",
             "data": {
                 "object": {
+                    "payment_status": "paid",
                     "client_reference_id": account_id,
                     "metadata": {"plan": "starter"},
                     "customer": "cus_test",

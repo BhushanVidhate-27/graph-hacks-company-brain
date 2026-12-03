@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "skills": {
+    "checklist-design": {
+      "source": "Checklist-Design/skills",
+      "sourceType": "github",
+      "skillPath": "skills/checklist-design/SKILL.md",
+      "computedHash": "e035fced1c6a296e895ef5ffb77de9bf6c4a2cb6ce79876f088e20fa255961cb"
+    },
+    "anti-purple-ui": {
+      "source": "blunotech-dev/agents",
+      "commit": "ab3e28d94bf019bbcc01a3d517cc3b6ccaff6f77",
+      "sourceType": "github",
+      "skillPath": "design/anti-purple-ui/SKILL.md",
+      "computedHash": "68d684547cf838f23b796f36d70711287e53353147cdcd23fcbb90e74b0a40a2"
+    },
+    "brand": {
+      "source": "blunotech-dev/agents",
+      "commit": "ab3e28d94bf019bbcc01a3d517cc3b6ccaff6f77",
+      "sourceType": "github",
+      "skillPath": "design/brand/SKILL.md",
+      "computedHash": "c43b3e2f8e9145d7f7a8fc7fc0f06e64fbdea809699381dc7abe0da52d14a278"
+    },
+    "consistent-border-radius": {
+      "source": "blunotech-dev/agents",
+      "commit": "ab3e28d94bf019bbcc01a3d517cc3b6ccaff6f77",
+      "sourceType": "github",
+      "skillPath": "design/consistent-border-radius/SKILL.md",
+      "computedHash": "dc0d2b56aa770b67301d8f6e14c9ba0cbdb74f9caec8f4d3569f33c10ab4c163"
+    }
+  }
+}

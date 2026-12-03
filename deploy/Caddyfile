@@ -1,0 +1,9 @@
+{$HELIO_DOMAIN} {
+    encode zstd gzip
+    request_body {
+        max_size 29MB
+    }
+    reverse_proxy api:8080 {
+        flush_interval -1
+    }
+}

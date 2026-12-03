@@ -37,7 +37,7 @@ PLANS: dict[str, dict[str, Any]] = {
         "limits": {
             "questions_per_month": 50,
             "seats": 1,
-            "graphs": 1,
+            "graphs": 3,
             "api_access": False,
             "github_sync": False,
             "analytics": False,
@@ -45,7 +45,7 @@ PLANS: dict[str, dict[str, Any]] = {
         },
         "features": [
             "50 questions / month",
-            "1 knowledge graph",
+            "Personal, agent and company brains",
             "1 seat",
             "Provenance trail on every answer",
             "Ground-truth benchmark",
@@ -65,7 +65,7 @@ PLANS: dict[str, dict[str, Any]] = {
         "limits": {
             "questions_per_month": 1000,
             "seats": 3,
-            "graphs": 1,
+            "graphs": 3,
             "api_access": False,
             "github_sync": True,
             "analytics": False,
@@ -73,7 +73,7 @@ PLANS: dict[str, dict[str, Any]] = {
         },
         "features": [
             "1,000 questions / month",
-            "1 knowledge graph",
+            "Personal, agent and company brains",
             "3 seats",
             "GitHub issue & PR sync",
             "90-day staleness alerts",

@@ -25,13 +25,18 @@ canonical knowledge records, not the source of truth.
 
 ## Tenant and workspace isolation
 
-Each account maps to a default workspace (`workspace_id == account_id`).
+Each account retains a default company workspace (`workspace_id == account_id`).
+`brain_workspaces` maps personal, agent and company brains to separate verified
+workspaces. Personal brains are restricted to the creating user's session;
+`api_key_scopes` restricts agent keys to their assigned workspace. The first
+company brain inherits existing company records. See [production.md](production.md)
+for current deployment, storage ownership and launch limitations.
 Knowledge records carry both `tenant_id` and `workspace_id`, and Postgres row
 level security policies on workspace/knowledge tables are enforced using the
 `app.current_tenant` and `app.current_workspace` session settings set from
 server-side authenticated context.
 
-FalkorDB graph writes always select the current workspace's graph by
+FalkorDB graph writes and reads select the current workspace's graph by
 `graph_service.graph_name_for(tenant_id, workspace_id)`. Knowledge store
 functions set tenant/workspace context before opening Postgres connections.
 

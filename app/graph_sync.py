@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+from pathlib import Path
 from typing import Any
 
 from app import db
@@ -70,11 +71,12 @@ def main() -> None:
 
     while True:
         result = process_pending(args.limit)
+        Path("/tmp/helio-graph-sync.heartbeat").touch()
         print(json.dumps(result))
         if not args.watch:
             return
-        if result.get("processed", 0) == 0 and result.get("failed", 0) == 0:
-            time.sleep(args.interval)
+        # A failing provider must not turn the retry loop into a busy spin.
+        time.sleep(max(0.1, args.interval))
 
 
 if __name__ == "__main__":

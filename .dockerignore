@@ -38,6 +38,19 @@ front/artifacts/
 front/temp/
 frontend/node_modules/
 frontend/dist/
+frontend/dist-ssr/
+helio-front/node_modules/
+helio-front/.output/
+helio-front/.tanstack/
+helio-front/.wrangler/
+helio-front/.agents/
+helio-front/frontends/
+helio-front/new-era.mp4
+helio-front/rotating-ring.mp4
+me/
+desktop/dist/
+desktop/build/
+deploy/.env
 
 # TanStack Start app (`final front saas`) — dependencies and build output are
 # produced inside the `site` stage, never copied from the host.

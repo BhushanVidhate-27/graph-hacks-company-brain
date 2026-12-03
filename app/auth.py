@@ -132,6 +132,7 @@ class Identity:
     account: dict[str, Any]
     subscription: dict[str, Any]
     via: str  # "session" | "api_key"
+    workspace_id: str | None = None  # Restricted agent key, derived from DB.
 
     @property
     def plan(self) -> str:
@@ -179,7 +180,10 @@ def resolve_identity(request: Request) -> Identity | None:
     if token:
         found = store.find_api_key(token)
         if found and found.get("user"):
-            return identity_for_user(found["user"], "api_key")
+            identity = identity_for_user(found["user"], "api_key")
+            if identity:
+                identity.workspace_id = found["key"].get("workspace_id")
+            return identity
         # A bearer token that is not a valid API key is an authentication
         # failure, not an anonymous request. Returning None here lets the
         # caller decide whether anonymous access is allowed.
@@ -197,6 +201,12 @@ def require_identity(request: Request) -> Identity:
     identity = resolve_identity(request)
     if identity is None:
         raise HTTPException(status_code=401, detail="Authentication required.")
+    if identity.workspace_id:
+        # Scoped keys only reach the brain API and the two explicitly scoped
+        # query surfaces. They cannot read billing, integrations or team facts.
+        path = request.url.path
+        if not (path.startswith("/api/brains/") or path in {"/api/brains", "/api/knowledge/retrieve"}):
+            raise HTTPException(status_code=403, detail="This agent key is restricted to its brain.")
     return identity
 
 
@@ -227,6 +237,10 @@ def identity_payload(identity: Identity, *, include_usage: bool = True) -> dict[
     }
     if include_usage:
         payload["usage"] = store.usage_summary(identity.account["id"], plan_id)
+    payment_subscription = store.get_active_payment_subscription(identity.account["id"])
+    if payment_subscription:
+        payload["subscription"]["payment_subscription_id"] = payment_subscription["id"]
+        payload["subscription"]["cancel_at_period_end"] = bool(payment_subscription.get("cancel_at_period_end"))
     return payload
 
 

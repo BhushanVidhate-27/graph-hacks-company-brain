@@ -15,9 +15,8 @@ from app import db  # noqa: E402
 
 def main() -> int:
     kind = db.backend()
-    target = db.database_url() if kind == "postgres" else str(db.sqlite_path())
     db.ensure_schema()
-    print(f"migrations ok: backend={kind} target={target}")
+    print(f"migrations ok: backend={kind}")
     return 0
 
 

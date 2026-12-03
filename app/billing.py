@@ -21,6 +21,7 @@ import os
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
 
@@ -68,6 +69,14 @@ def local_billing_enabled() -> bool:
     return stripe_mode() == "local" and os.getenv("HELIO_ALLOW_LOCAL_BILLING", "0") == "1"
 
 
+def checkout_ready() -> bool:
+    if payment_provider() == "razorpay":
+        from app import razorpay
+        return bool(razorpay.is_configured() and razorpay.webhook_secret() and
+                    (razorpay.subscriptions_ready() or all(razorpay._amount_for(plans.get_plan(p)) for p in plans.PAID_PLANS)))
+    return bool(is_configured() and _webhook_secret())
+
+
 def setup_details() -> dict[str, Any]:
     from app import razorpay as razorpay_service
 
@@ -76,12 +85,14 @@ def setup_details() -> dict[str, Any]:
     if provider == "razorpay":
         return {
             **razorpay,
+            "checkout_ready": checkout_ready(),
             "local_billing": local_billing_enabled(),
             "provider": "razorpay",
         }
     days = plans.trial_days()
     return {
         "configured": is_configured(),
+        "checkout_ready": checkout_ready(),
         "provider": provider,
         "mode": stripe_mode(),
         "local_billing": local_billing_enabled(),
@@ -125,7 +136,7 @@ def _stripe_request(
             response = client.request(
                 method,
                 f"{STRIPE_API}{path}",
-                data=data or [],
+                content=urlencode(data or []),
                 auth=(secret, ""),
                 headers={"Content-Type": "application/x-www-form-urlencoded"},
             )
@@ -381,14 +392,17 @@ def _subscription_price(subscription: dict[str, Any]) -> str | None:
 
 
 def _apply_checkout_completed(obj: dict[str, Any]) -> bool:
+    # A completed redirect can still have an unpaid delayed payment.
+    if obj.get("payment_status") not in {"paid", "no_payment_required"}:
+        return False
     metadata = obj.get("metadata") or {}
     account_id = obj.get("client_reference_id") or metadata.get("account_id")
     if not account_id or store.get_account(account_id) is None:
         return False
 
     plan_id = metadata.get("plan")
-    if plan_id not in plans.PLANS:
-        plan_id = "starter"
+    if plan_id not in plans.PAID_PLANS:
+        return False
 
     customer_id = obj.get("customer")
     subscription_id = obj.get("subscription")
@@ -531,14 +545,10 @@ def handle_webhook(payload: bytes | Any, signature: str | None) -> dict[str, Any
             "message": "Event already processed.",
         }
 
-    handled = False
-    try:
-        handled = _apply_event(event)
-    finally:
-        # Record the event even when it was not one we act on. A retry of an
-        # unhandled event is still a retry.
-        if event_id:
-            store.mark_webhook(event_id, event_type)
+    handled = _apply_event(event)
+    # A database/provider exception must remain eligible for webhook retry.
+    if event_id:
+        store.mark_webhook(event_id, event_type)
 
     return {
         "ok": True,

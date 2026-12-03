@@ -77,7 +77,7 @@ def test_workspace_graph_naming_isolated_by_workspace():
         assert graph.graph_name_for("acct_abc", "workspace_1") != graph.graph_name_for("acct_abc", "workspace_2")
         token = graph.set_current_workspace("workspace_1")
         try:
-            assert graph.graph_name_for("acct_abc") == "helio_workspace_1"
+            assert graph.graph_name_for("acct_abc") == f"{graph.GRAPH}_workspace_1"
         finally:
             graph.reset_current_workspace(token)
 
@@ -178,7 +178,9 @@ def test_database_architecture_docs_and_compose_document_persistence_and_cognee_
     assert "pgvector/pgvector:pg16" in compose
     assert "--appendonly" in compose
     assert "helio-falkordb" in compose
-    assert "helio-objects" in compose
+    # Production originals are user-owned cloud objects, never ephemeral disk.
+    assert 'HELIO_ALLOW_SERVER_STORAGE: "0"' in compose
+    assert "helio-objects" in open("docker-compose.yml").read()
     assert "Cognee was **not** adopted as the canonical knowledge owner" in docs
     assert "Production database configuration is **not verified" in docs
     assert "pg_dump" in docs

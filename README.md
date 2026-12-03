@@ -1,6 +1,19 @@
-# Helio Terminal Client
+# Helio
 
-A command-line interface for interacting with the Helio company brain system.
+The selected website and application live in `helio-front/`, with the Python
+API in `app/`. The [operating handbook](docs/handbook/README.md) contains the
+feature register, launch backlog, architecture, billing and maintenance guides.
+`frontend/` and `me/` are reference frontends, not the current deployment target.
+
+Production setup, the three brain types, and user-owned storage are documented
+in [docs/production.md](docs/production.md). For the local macOS/Windows app,
+see [desktop/README.md](desktop/README.md).
+
+Start the full development backend and website with `docker compose up --build`,
+then open `http://localhost:8080`. Desktop mode can run without Docker.
+
+The terminal client described below is an additional interface to the Helio
+company brain system.
 
 ## Overview
 

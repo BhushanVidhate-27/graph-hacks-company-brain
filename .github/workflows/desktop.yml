@@ -1,0 +1,36 @@
+name: Build desktop apps
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: helio-front/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+        working-directory: helio-front
+      - run: npm run build
+        working-directory: helio-front
+      - run: python -m pip install -r requirements.txt
+        working-directory: desktop
+      - run: pyinstaller --noconfirm desktop/helio.spec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Helio-${{ runner.os }}
+          path: dist/Helio*
+          retention-days: 14

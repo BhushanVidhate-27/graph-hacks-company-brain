@@ -32,6 +32,7 @@ import logging
 import os
 import re
 import sqlite3
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -39,6 +40,11 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from app import auth as auth_service
+from app import brains as brain_service
+from app import object_storage
+from app.brain_api import router as brain_router
+from app.commerce import router as commerce_router, require_billing, return_url, validate_checkout, verify_captured_order
+from app.account_api import router as account_router, invite as send_invitation, InviteRequest as AccountInviteRequest
 from app import billing as billing_service
 from app import db as db_service
 from app import github as github_service
@@ -90,6 +96,7 @@ class Ask(BaseModel):
     """Request body for POST /ask."""
 
     question: str = Field(min_length=1, max_length=500)
+    brain_id: str | None = Field(default=None, max_length=120)
 
 
 class TrailItem(BaseModel):
@@ -199,13 +206,14 @@ class ReviewRequest(BaseModel):
 
 class KnowledgeUploadRequest(BaseModel):
     filename: str = Field(min_length=1, max_length=200)
-    content_b64: str = Field(min_length=1)
+    content_b64: str = Field(min_length=1, max_length=28_000_000)
     content_type: str | None = Field(default=None, max_length=100)
 
 
 class KnowledgeRetrieveRequest(BaseModel):
     query: str = Field(min_length=1, max_length=500)
     workspace_id: str | None = Field(default=None, max_length=120)
+    brain_id: str | None = Field(default=None, max_length=120)
     limit: int = Field(default=8, ge=1, le=50)
 
 
@@ -332,16 +340,10 @@ def _retrieval_only_answer(question: str, account_id: str) -> dict[str, Any] | N
     Returns ``None`` when the workspace has no matching chunks, which lets the
     caller fall back to the shared demo.
     """
-    from app import graph as graph_service
-
-    try:
-        result = graph_service.search_content(question, limit=6)
-    except Exception:  # noqa: BLE001 - demo fallback is safer than a failed ask
-        return None
-
-    rows = result.get("rows") or []
+    result = retrieval_service.hybrid_search(account_id, question, workspace_id=db_service.get_current_workspace(), limit=6)
+    rows = result.get("results") or []
     if not rows:
-        return None
+        return {"answer": "No matching evidence was found in this brain. Upload a document or connect a source first.", "trail": [], "stale": []}
 
     lines = ["Here is what the indexed sources in this workspace say:"]
     for index, row in enumerate(rows[:4], 1):
@@ -357,7 +359,8 @@ def _retrieval_only_answer(question: str, account_id: str) -> dict[str, Any] | N
 
     return {
         "answer": "\n\n".join(lines),
-        "trail": result.get("trail") or [],
+        "trail": [{"type": "Document", "name": row["document_id"], "detail": row["text"][:200],
+                   "date": "", "via_edge": "EVIDENCED_BY"} for row in rows[:4]],
         "stale": [],
     }
 
@@ -492,6 +495,8 @@ def stream_answer(
     question: str,
     on_success: Callable[[], None] | None = None,
     account_id: str | None = None,
+    workspace_id: str | None = None,
+    retrieval_only: bool = False,
 ) -> Iterator[str]:
     """Yield the trail first, then the answer.
 
@@ -510,7 +515,7 @@ def stream_answer(
     from app import graph as graph_service
 
     token = graph_service.set_current_account(account_id)
-    workspace_id = store.default_workspace_id(account_id) if account_id else None
+    workspace_id = (workspace_id or store.default_workspace_id(account_id)) if account_id else None
     workspace_token = graph_service.set_current_workspace(workspace_id) if workspace_id else None
     db_token = db_service.set_current_tenant(account_id) if account_id else None
     db_workspace_token = (
@@ -539,7 +544,7 @@ def stream_answer(
 
     try:
         result = None
-        if account_id and USE_MOCK:
+        if account_id and (USE_MOCK or retrieval_only or object_storage.local_mode()):
             result = _retrieval_only_answer(question, account_id)
         if result is None:
             result = answer_question(question)
@@ -574,7 +579,17 @@ def stream_answer(
 # App
 # --------------------------------------------------------------------------- #
 
-app = FastAPI(title="Helio company brain", version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    from app.runtime import validate_environment
+    validate_environment()
+    yield
+
+
+app = FastAPI(title="Helio company brain", version="0.2.0", lifespan=lifespan)
+app.include_router(brain_router)
+app.include_router(commerce_router)
+app.include_router(account_router)
 
 # CORS.
 #
@@ -599,21 +614,57 @@ _DEFAULT_ORIGINS = [
 ]
 _EXTRA = [o.strip() for o in os.getenv("CORS_ALLOW_ORIGINS", "").split(",") if o.strip()]
 ALLOWED_ORIGINS = _DEFAULT_ORIGINS + _EXTRA
+if os.getenv("HELIO_ENV") == "production":
+    ALLOWED_ORIGINS = [os.getenv("HELIO_APP_URL", "").rstrip("/"), *_EXTRA]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"https://.*\.onrender\.com",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
+@app.middleware("http")
+async def protect_browser_requests(request: Request, call_next):
+    # Explicit origins protect credential settings and cookie-authenticated
+    # writes, including hostile sibling subdomains and websites probing localhost.
+    if request.method not in {"GET", "HEAD", "OPTIONS"}:
+        origin = request.headers.get("origin")
+        same_origin = str(request.base_url).rstrip("/")
+        if origin and origin not in {*ALLOWED_ORIGINS, same_origin, os.getenv("HELIO_APP_URL", "").rstrip("/")}:
+            return JSONResponse(status_code=403, content={"detail": "Request origin is not allowed."})
+        try:
+            if int(request.headers.get("content-length", "0")) > 29_000_000:
+                return JSONResponse(status_code=413, content={"detail": "Request exceeds the upload limit."})
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length."})
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/ready")
+def readiness():
+    try:
+        with db_service.connect() as conn:
+            conn.execute("SELECT 1").fetchone()
+        if not USE_MOCK and not object_storage.local_mode():
+            from app import graph
+            if not graph.db_health():
+                raise RuntimeError("Graph unavailable")
+    except Exception:
+        logger.exception("readiness check failed")
+        raise HTTPException(503, "A required backend service is unavailable.")
+    return {"status": "ready", "database": db_service.backend(), "local_mode": object_storage.local_mode()}
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     """Liveness + which branch we are on.  Bhushan's deploy hits this."""
-    if not USE_MOCK:
+    if not USE_MOCK and not object_storage.local_mode():
         from app import graph
         if not graph.db_health():
             from fastapi import HTTPException
@@ -633,6 +684,11 @@ def ask(req: Ask, request: Request) -> Any:
     """
 
     identity = auth_service.resolve_identity(request)
+    workspace_id = None
+    if req.brain_id and identity is None:
+        raise HTTPException(401, "Sign in to query a brain.")
+    if identity is not None:
+        workspace_id = brain_service.workspace_for(identity, brain_id=req.brain_id)
 
     if identity is None and auth_service.presented_api_key(request):
         return JSONResponse(
@@ -667,7 +723,7 @@ def ask(req: Ask, request: Request) -> Any:
             },
         )
 
-    if not USE_MOCK:
+    if not USE_MOCK and not object_storage.local_mode() and not req.brain_id:
         from app import graph
         if not graph.db_health():
             from fastapi import HTTPException
@@ -681,6 +737,8 @@ def ask(req: Ask, request: Request) -> Any:
             req.question,
             on_success=_meter,
             account_id=identity.account["id"] if identity is not None else None,
+            workspace_id=workspace_id,
+            retrieval_only=bool(identity and not os.getenv("GROQ_API_KEY", "").strip()),
         ),
         media_type="text/event-stream",
         headers={
@@ -788,6 +846,8 @@ def me(request: Request):
             "plans": plan_service.public_plans(),
             "billing": billing_service.setup_details(),
         }
+    if identity.workspace_id:
+        raise HTTPException(403, "This agent key is restricted to its brain.")
     payload = auth_service.identity_payload(identity)
     payload["plans"] = plan_service.public_plans()
     payload["billing"] = billing_service.setup_details()
@@ -958,40 +1018,6 @@ def import_integration(integration_id: str, req: IntegrationImportRequest, reque
     return {"ok": run.get("status") == "completed", "run": run, "integration": integrations_service.public_integration(store.get_integration(identity.account["id"], integration_id))}
 
 
-@app.get("/api/brains")
-def list_brains_route(request: Request):
-    identity = auth_service.require_identity(request)
-    return {"brains": store.list_brains(identity.account["id"])}
-
-
-@app.post("/api/brains")
-def create_brain_route(request: Request):
-    identity = auth_service.require_identity(request)
-    auth_service.require_session(identity)
-    kind = "company"
-    brain = store.get_or_create_company_brain(identity.account["id"])
-    return {"ok": True, "brain": brain}
-
-
-@app.post("/api/brains/{kind}")
-def create_brain_kind_route(kind: str, request: Request):
-    identity = auth_service.require_identity(request)
-    auth_service.require_session(identity)
-    import json as _json
-
-    body = request  # use form? simpler: path-only create
-    # Graph-count enforcement: Free/Starter include one graph; Professional is unlimited.
-    graphs = plan_service.limit_for(identity.plan, "graphs")
-    if graphs is not None and len(store.list_brains(identity.account["id"])) >= int(graphs):
-        raise HTTPException(
-            status_code=403,
-            detail=f"This plan includes {graphs} graph(s). Upgrade to add more.",
-        )
-    brain = store.create_brain(identity.account["id"], kind, f"{kind.title()} brain")
-    store.audit(identity.account["id"], "brain.create", brain["id"], {"kind": brain["kind"]}, actor=identity.user.get("email", "owner"))
-    return {"ok": True, "brain": brain}
-
-
 class AgentConnectionRequest(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     provider: str = Field(default="opencode", max_length=40)
@@ -1047,6 +1073,8 @@ def upload_knowledge(req: KnowledgeUploadRequest, request: Request):
         result = knowledge_service.ingest(identity.account["id"], req.filename, raw)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    except object_storage.StorageUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
     store.audit(identity.account["id"], "knowledge.upload", req.filename, {"proposals": result["proposals"]}, actor=identity.user.get("email", "owner"))
     return {"ok": True, **result}
 
@@ -1077,34 +1105,18 @@ def list_facts_route(request: Request, limit: int = 50):
 @app.post("/api/knowledge/retrieve")
 def retrieve_knowledge(req: KnowledgeRetrieveRequest, request: Request):
     identity = auth_service.require_identity(request)
-    auth_service.require_session(identity)
+    workspace = brain_service.workspace_for(identity, brain_id=req.brain_id, workspace_id=req.workspace_id)
     return retrieval_service.hybrid_search(
         identity.account["id"],
         req.query,
-        workspace_id=req.workspace_id,
+        workspace_id=workspace,
         limit=req.limit,
     )
 
 
 @app.post("/api/team/invite")
 def invite_route(req: InviteRequest, request: Request):
-    identity = auth_service.require_identity(request)
-    auth_service.require_session(identity)
-    if not _valid_email(req.email):
-        raise HTTPException(status_code=422, detail="Enter a valid email address.")
-    # Seat enforcement: users + pending invites may not exceed the plan's seats.
-    seats = plan_service.limit_for(identity.plan, "seats")
-    if seats is not None:
-        used = store.count_users(identity.account["id"]) + store.count_pending_invites(identity.account["id"])
-        if used >= int(seats):
-            raise HTTPException(
-                status_code=403,
-                detail=f"This plan includes {seats} seat(s). Upgrade to add more teammates.",
-            )
-    invite = store.invite_member(identity.account["id"], req.email, req.role)
-    store.audit(identity.account["id"], "team.invite", invite.get("email", ""), {"role": invite.get("role")}, actor=identity.user.get("email", "owner"))
-    return {"ok": True, "invite": invite}
-
+    return send_invitation(AccountInviteRequest(email=req.email, role=req.role), request)
 
 @app.get("/api/audit")
 def audit_route(request: Request, limit: int = 20):
@@ -1164,10 +1176,16 @@ def update_onboarding(req: OnboardingUpdateRequest, request: Request):
     return {"ok": True, "onboarding": onboarding}
 
 
+def _allow_legacy_repo(request: Request) -> None:
+    if os.getenv("HELIO_ENV") == "production":
+        raise HTTPException(404, "Use the account-specific integrations API for repository data.")
+
+
 @app.get("/api/repo/settings")
-def repo_settings():
+def repo_settings(request: Request):
     """Return the configured GitHub repository for the current process."""
 
+    _allow_legacy_repo(request)
     config = github_service.repo_config()
     return {
         "configured": config["configured"],
@@ -1178,9 +1196,10 @@ def repo_settings():
 
 
 @app.get("/api/repo/issues")
-def repo_issues(state: str = "open"):
+def repo_issues(request: Request, state: str = "open"):
     """Return open (or requested) issues and pull requests for the connected repo."""
 
+    _allow_legacy_repo(request)
     items = github_service.sync_state(state)
     return {
         "owner": items["owner"],
@@ -1193,9 +1212,10 @@ def repo_issues(state: str = "open"):
 
 
 @app.get("/api/repo/pulls")
-def repo_pulls(state: str = "open"):
+def repo_pulls(request: Request, state: str = "open"):
     """Return open (or requested) pull requests for the connected repo."""
 
+    _allow_legacy_repo(request)
     items = github_service.sync_state(state)
     return {
         "owner": items["owner"],
@@ -1208,10 +1228,10 @@ def repo_pulls(state: str = "open"):
 
 
 @app.get("/api/repo/items")
-def repo_items(state: str = "open"):
+def repo_items(request: Request, state: str = "open"):
     """Return issues and pull requests together for the connected repo."""
 
-    return repo_issues(state)
+    return repo_issues(request, state)
 
 
 
@@ -1240,14 +1260,14 @@ def billing_checkout(req: CheckoutRequest, request: Request):
     the whole flow can be demonstrated without live keys.
     """
 
-    identity = auth_service.require_identity(request)
+    identity = validate_checkout(request, req.plan, req.trial)
     base = _app_base_url(request)
     result = billing_service.build_checkout(
         plan_id=req.plan,
         account=identity.account,
         user=identity.user,
-        success_url=req.success_url or f"{base}/?checkout=success",
-        cancel_url=req.cancel_url or f"{base}/?checkout=cancelled",
+        success_url=return_url(req.success_url, base, "/payment/success?session_id={CHECKOUT_SESSION_ID}"),
+        cancel_url=return_url(req.cancel_url, base, "/payment/cancel"),
         trial=req.trial,
     )
     if not result.get("ok"):
@@ -1258,9 +1278,9 @@ def billing_checkout(req: CheckoutRequest, request: Request):
 
 @app.post("/api/billing/portal")
 def billing_portal(request: Request):
-    identity = auth_service.require_identity(request)
+    identity = require_billing(request)
     base = _app_base_url(request)
-    result = billing_service.build_portal(identity.account, f"{base}/?billing=portal")
+    result = billing_service.build_portal(identity.account, f"{base}/billing")
     if not result.get("ok"):
         return JSONResponse(status_code=400, content=result)
     return result
@@ -1272,7 +1292,7 @@ def billing_portal(request: Request):
 def razorpay_order(req: RazorpayOrderRequest, request: Request):
     """Create a Razorpay Order for the in-app /pay checkout."""
 
-    identity = auth_service.require_identity(request)
+    identity = validate_checkout(request, req.plan, req.trial)
     from app import razorpay as razorpay_service
 
     result = razorpay_service.build_order(
@@ -1291,7 +1311,7 @@ def razorpay_order(req: RazorpayOrderRequest, request: Request):
 def razorpay_verify(req: RazorpayVerifyRequest, request: Request):
     """Verify Checkout's HMAC response, then activate the account."""
 
-    identity = auth_service.require_identity(request)
+    identity = require_billing(request)
     from app import razorpay as razorpay_service
 
     order = razorpay_service.get_order(req.razorpay_order_id)
@@ -1299,7 +1319,10 @@ def razorpay_verify(req: RazorpayVerifyRequest, request: Request):
         return JSONResponse(status_code=404, content={"ok": False, "error": "unknown_order", "message": "This order does not belong to your account."})
     if not razorpay_service.verify_payment_signature(req.razorpay_order_id, req.razorpay_payment_id, req.razorpay_signature):
         return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_signature", "message": "Payment verification failed."})
-    activated = razorpay_service.activate_order(req.razorpay_order_id, req.razorpay_payment_id)
+    verified = verify_captured_order(order, req.razorpay_payment_id)
+    if verified.get("state") == "pending":
+        return verified
+    activated = verified
     if activated is None:
         return JSONResponse(status_code=404, content={"ok": False, "error": "unknown_order", "message": "Order not found."})
     return {"ok": True, **activated}
@@ -1309,7 +1332,7 @@ def razorpay_verify(req: RazorpayVerifyRequest, request: Request):
 def razorpay_cancel(req: RazorpayCancelRequest, request: Request):
     """Cancel the signed-in account's monthly subscription (default: at period end)."""
 
-    identity = auth_service.require_identity(request)
+    identity = require_billing(request)
     from app import razorpay as razorpay_service
 
     result = razorpay_service.cancel_subscription(
@@ -1333,13 +1356,19 @@ def razorpay_callback(request: Request, razorpay_payment_link_id: str | None = N
 
     if not razorpay_service.verify_callback_signature(razorpay_payment_id, razorpay_payment_link_id, razorpay_signature):
         return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_signature", "message": "Payment verification failed."})
+    import re
+    if not re.fullmatch(r"plink_[A-Za-z0-9]+", razorpay_payment_link_id):
+        raise HTTPException(422, "Invalid payment link reference.")
+    link, error = razorpay_service._request("GET", "/payment_links/" + razorpay_payment_link_id)
+    if error or not link or link.get("status") != "paid":
+        raise HTTPException(409, "Payment capture is not confirmed yet. Check billing shortly.")
     activated = razorpay_service.activate_link(razorpay_payment_link_id)
     if activated is None:
         return JSONResponse(status_code=404, content={"ok": False, "error": "unknown_link", "message": "Payment link not found."})
     from fastapi.responses import RedirectResponse
 
     base = _app_base_url(request)
-    return RedirectResponse(url=f"{base}/?checkout=success", status_code=302)
+    return RedirectResponse(url=f"{base}/billing", status_code=302)
 
 
 @app.post("/api/razorpay/webhook")

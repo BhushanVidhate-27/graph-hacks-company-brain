@@ -1,51 +1,52 @@
-# deploy/docker-compose.yml — one-command local setup. Bhushan owns deploy/.
-#
-# `docker compose up` gives a COMPLETE working setup on a clean machine with only
-# Docker and Python. This is the mandatory Rule 10 fallback if the live deploy
-# fails, and it is what ships instead of a broken URL, so it MUST work.
-#
-#   cp .env.example .env      # add ANTHROPIC_API_KEY
-#   docker compose up --build
-#   open http://localhost:8080
-#
-# The site is built from `final front saas` inside the image (see the `site`
-# stage of the Dockerfile), so `--build` is required after any frontend change —
-# a plain `up` reuses the old image and serves the previous site.
-#
-# The `seed` service generates the CSVs and loads them into FalkorDB, so the
-# graph is populated without a single manual command. The api waits for seed to
-# finish, so you never hit a live server pointing at an empty graph — which
-# reads as "every answer is wrong" rather than "not ready yet".
+# Production: docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build -d
+# Copy deploy/.env.example to deploy/.env first. See docs/production.md.
+x-backend-env: &backend-env
+  DATABASE_URL: ${DATABASE_URL:-postgresql://helio:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/helio}
+  FALKORDB_HOST: falkordb
+  FALKORDB_PORT: "6379"
+  FALKORDB_PASSWORD: ${FALKORDB_PASSWORD:?Set FALKORDB_PASSWORD}
+  FALKORDB_USERNAME: ""
+  FALKORDB_SSL: "false"
+  FALKORDB_GRAPH: helio
+  USE_MOCK: "0"
+  HELIO_ENV: production
+  HELIO_REQUIRE_AUTH: "1"
+  HELIO_COOKIE_SECURE: "1"
+  HELIO_APP_URL: https://${HELIO_DOMAIN:?Set HELIO_DOMAIN}
+  HELIO_CREDENTIAL_KEYS: ${HELIO_CREDENTIAL_KEYS:?Set HELIO_CREDENTIAL_KEYS}
+  HELIO_ALLOW_SERVER_STORAGE: "0"
+  HELIO_ALLOW_LOCAL_BILLING: "0"
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+  CORS_ALLOW_ORIGINS: https://${HELIO_DOMAIN}
+  PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-stripe}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  STRIPE_PRICE_STARTER: ${STRIPE_PRICE_STARTER:-}
+  STRIPE_PRICE_PROFESSIONAL: ${STRIPE_PRICE_PROFESSIONAL:-}
+  RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+  RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+  RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+  RAZORPAY_PLAN_STARTER: ${RAZORPAY_PLAN_STARTER:-}
+  RAZORPAY_PLAN_PROFESSIONAL: ${RAZORPAY_PLAN_PROFESSIONAL:-}
+  RAZORPAY_PRICE_STARTER: ${RAZORPAY_PRICE_STARTER:-}
+  RAZORPAY_PRICE_PROFESSIONAL: ${RAZORPAY_PRICE_PROFESSIONAL:-}
+  HELIO_SMTP_HOST: ${HELIO_SMTP_HOST:-}
+  HELIO_SMTP_PORT: ${HELIO_SMTP_PORT:-587}
+  HELIO_SMTP_FROM: ${HELIO_SMTP_FROM:-}
+  HELIO_SMTP_USERNAME: ${HELIO_SMTP_USERNAME:-}
+  HELIO_SMTP_PASSWORD: ${HELIO_SMTP_PASSWORD:-}
+  HELIO_SMTP_SSL: ${HELIO_SMTP_SSL:-0}
+  HELIO_SUPPORT_EMAIL: ${HELIO_SUPPORT_EMAIL:-}
 
 services:
-  falkordb:
-    image: falkordb/falkordb:latest
-    container_name: helio-falkordb
-    restart: unless-stopped
-    command: ["falkordb", "--save", "900", "1", "--appendonly", "yes", "--dir", "/data", "--appendfsync", "always"]
-    ports:
-      - "6379:6379"   # FalkorDB
-      - "3000:3000"   # FalkorDB Browser — open http://localhost:3000
-    volumes:
-      - helio-falkordb:/data
-    healthcheck:
-      # Cypher, not just TCP: the port accepts connections before the graph
-      # engine is actually answering queries.
-      test: ["CMD-SHELL", "redis-cli GRAPH.QUERY g 'RETURN 1 AS ok' | grep -q 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
-
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: helio-postgres
     environment:
       POSTGRES_DB: helio
       POSTGRES_USER: helio
-      POSTGRES_PASSWORD: helio
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     volumes:
       - helio-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -53,116 +54,92 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
-      start_period: 5s
-
-  graph-sync:
-    build:
-      context: ..
-      dockerfile: Dockerfile
-    container_name: helio-graph-sync
-    depends_on:
-      falkordb:
-        condition: service_healthy
-      postgres:
-        condition: service_healthy
-    env_file:
-      - ../.env
-    environment:
-      FALKORDB_HOST: falkordb
-      FALKORDB_PORT: "6379"
-      FALKORDB_USERNAME: ""
-      FALKORDB_PASSWORD: ""
-      FALKORDB_SSL: "false"
-      FALKORDB_GRAPH: helio
-      DATABASE_URL: ${DATABASE_URL:-postgresql://helio:helio@postgres:5432/helio}
-      USE_MOCK: "0"
-    command: ["python", "-m", "app.graph_sync", "--watch", "--limit", "50", "--interval", "5"]
     restart: unless-stopped
 
-  # One-shot. Generates data/ then loads it, then exits. Not a long-running
-  # service — `docker compose up` runs it to completion and the api waits.
-  seed:
+  falkordb:
+    image: ${FALKORDB_IMAGE:?Set a tested FalkorDB image tag or digest}
+    environment:
+      REDIS_ARGS: "--requirepass ${FALKORDB_PASSWORD} --appendonly yes --dir /data"
+      REDISCLI_AUTH: ${FALKORDB_PASSWORD}
+    volumes:
+      - helio-falkordb:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  migrate:
     build:
       context: ..
-      dockerfile: Dockerfile
-    container_name: helio-seed
+    environment: *backend-env
+    command: ["python", "scripts/migrate_db.py"]
+    healthcheck:
+      disable: true
     depends_on:
-      falkordb:
+      postgres:
         condition: service_healthy
-    environment:
-      FALKORDB_HOST: falkordb
-      FALKORDB_PORT: "6379"
-      FALKORDB_USERNAME: ""
-      FALKORDB_PASSWORD: ""
-      FALKORDB_SSL: "false"
-      FALKORDB_GRAPH: helio
-    command: >
-      sh -c "python scripts/generate.py && python scripts/load.py"
     restart: "no"
 
   api:
     build:
       context: ..
-      dockerfile: Dockerfile
-    container_name: helio-api
-    ports:
-      - "8080:8080"
+    environment: *backend-env
+    expose:
+      - "8080"
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       falkordb:
         condition: service_healthy
-      postgres:
-        condition: service_healthy
-      seed:
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  graph-sync:
+    build:
+      context: ..
+    environment: *backend-env
+    command: ["python", "-m", "app.graph_sync", "--watch", "--interval", "5"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.path.getmtime('/tmp/helio-graph-sync.heartbeat') < 60"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+    depends_on:
+      migrate:
         condition: service_completed_successfully
-    env_file:
-      - ../.env
+      falkordb:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  proxy:
+    image: caddy:2-alpine
     environment:
-      # Override .env so the container talks to the compose services by name,
-      # not to whatever host the developer happens to have in their .env.
-      # Username and password MUST be blanked explicitly: env_file loads the
-      # developer's .env, and a developer who also points at FalkorDB Cloud will
-      # otherwise send Cloud credentials to the local no-auth instance and get
-      # "invalid username-password pair" on every query.
-      FALKORDB_HOST: falkordb
-      FALKORDB_PORT: "6379"
-      FALKORDB_USERNAME: ""
-      FALKORDB_PASSWORD: ""
-      FALKORDB_SSL: "false"
-      FALKORDB_GRAPH: helio
-      # App/commercial state: Postgres by default in compose (multi-writer).
-      # Override DATABASE_URL in .env to use an external DB; set it empty and
-      # keep HELIO_DB_PATH on helio-state volume for SQLite fallback.
-      DATABASE_URL: ${DATABASE_URL:-postgresql://helio:helio@postgres:5432/helio}
-      HELIO_OBJECT_STORAGE_DIR: /srv/object-storage
-      HELIO_GRAPH_SYNC_POLL_SECONDS: "5"
-      # Frontend and API are served from the SAME origin here, so CORS never
-      # applies. Do not set USE_MOCK=1 — that answers from a JSON fixture and
-      # never touches the graph, which looks identical to working.
-      USE_MOCK: "0"
-      # SQLite fallback path (used only when DATABASE_URL is empty).
-      HELIO_DB_PATH: /srv/state/helio.db
-      HELIO_OBJECT_STORAGE_DIR: /srv/object-storage
-      HELIO_GRAPH_SYNC_POLL_SECONDS: "5"
-      # The public demo stays open with a per-IP daily guard. Set to 1 to make
-      # an account mandatory for every question.
-      HELIO_REQUIRE_AUTH: ${HELIO_REQUIRE_AUTH:-0}
-      ANON_DAILY_LIMIT: ${ANON_DAILY_LIMIT:-100}
-      HELIO_TRUST_PROXY: ${HELIO_TRUST_PROXY:-0}
-      HELIO_APP_URL: ${HELIO_APP_URL:-http://localhost:8080}
-      HELIO_ALLOW_LOCAL_BILLING: ${HELIO_ALLOW_LOCAL_BILLING:-0}
-      STRIPE_PRICE_STARTER: ${STRIPE_PRICE_STARTER:-}
-      STRIPE_PRICE_PROFESSIONAL: ${STRIPE_PRICE_PROFESSIONAL:-}
+      HELIO_DOMAIN: ${HELIO_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
     volumes:
-      - helio-state:/srv/state
-      - helio-objects:/srv/object-storage
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
-  helio-state:
-    name: helio-state
   helio-postgres:
-    name: helio-postgres
   helio-falkordb:
-    name: helio-falkordb
-  helio-objects:
-    name: helio-objects
+  caddy-data:
+  caddy-config:

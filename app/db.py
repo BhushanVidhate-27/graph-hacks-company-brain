@@ -21,12 +21,14 @@ import contextvars
 import os
 import re
 import sqlite3
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
 DEFAULT_SQLITE_PATH = Path(__file__).resolve().parents[1] / "data" / "helio.db"
 _SCHEMA_READY: set[str] = set()
+_SCHEMA_LOCK = threading.RLock()
 
 # Server-side tenancy context. This is deliberately a ContextVar, not a global:
 # the value is derived from the authenticated account and is never accepted
@@ -85,6 +87,8 @@ def backend() -> str:
     url = database_url()
     if url.startswith("postgres://") or url.startswith("postgresql://"):
         return "postgres"
+    if url:
+        raise RuntimeError("DATABASE_URL must be a PostgreSQL URL; refusing to silently use SQLite.")
     return "sqlite"
 
 
@@ -237,19 +241,20 @@ def _connect_postgres() -> ConnectionWrapper:
             (tenant_id, workspace_id),
         )
     except Exception:
-        # A failure to set advisory session variables must not block normal
-        # CRUD; RLS is only enforced on the tenant-owned knowledge tables.
-        pass
+        conn.close()
+        raise
     return ConnectionWrapper(conn, "postgres")
 
 
 @contextmanager
 def connect(*, migrate: bool = True) -> Iterator[ConnectionWrapper]:
+    # Commit DDL on its own connection before any request can observe a ready
+    # schema. In particular, never cache uncommitted PostgreSQL CREATE TABLEs.
+    if migrate:
+        ensure_schema()
     kind = backend()
     conn = _connect_postgres() if kind == "postgres" else _connect_sqlite()
     try:
-        if migrate:
-            ensure_schema(conn)
         yield conn
         conn.commit()
     except Exception:
@@ -907,7 +912,7 @@ CREATE TABLE IF NOT EXISTS document_chunks (
     document_id TEXT REFERENCES knowledge_documents(id) ON DELETE CASCADE,
     chunk_index INTEGER NOT NULL DEFAULT 0,
     text TEXT NOT NULL DEFAULT '',
-    embedding vector(1536),
+    embedding vector(384),
     embedding_model TEXT NOT NULL DEFAULT 'helio-hash-384',
     chunk_hash TEXT NOT NULL DEFAULT '',
     provenance TEXT NOT NULL DEFAULT '{}',
@@ -1274,18 +1279,44 @@ MIGRATIONS_POSTGRES = [
 ]
 
 
+BRAIN_SCHEMA = """
+CREATE TABLE IF NOT EXISTS brain_workspaces (
+    brain_id TEXT PRIMARY KEY REFERENCES brains(id) ON DELETE CASCADE,
+    workspace_id TEXT NOT NULL UNIQUE REFERENCES workspaces(id) ON DELETE CASCADE,
+    owner_user_id TEXT REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS brain_storage (
+    workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+    account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    provider TEXT NOT NULL,
+    bucket TEXT NOT NULL,
+    endpoint_url TEXT NOT NULL,
+    region TEXT NOT NULL,
+    credentials_encrypted TEXT NOT NULL,
+    verified_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS api_key_scopes (
+    key_id TEXT PRIMARY KEY REFERENCES api_keys(id) ON DELETE CASCADE,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE
+);
+"""
+
+
 def ensure_schema(conn: ConnectionWrapper | None = None) -> None:
     kind = backend()
     key = f"{kind}:{database_url() or sqlite_path().resolve()}"
-    if key in _SCHEMA_READY:
-        return
-    if conn is not None:
-        _apply_schema(conn, kind)
+    with _SCHEMA_LOCK:
+        if key in _SCHEMA_READY:
+            return
+        if conn is not None:
+            _apply_schema(conn, kind)
+            return  # The caller owns commit; do not cache its uncommitted DDL.
+        with connect(migrate=False) as c:
+            if kind == "postgres":
+                c.execute("SELECT pg_advisory_xact_lock(724611932)")
+            _apply_schema(c, kind)
         _SCHEMA_READY.add(key)
-        return
-    with connect(migrate=False) as c:
-        _apply_schema(c, kind)
-    _SCHEMA_READY.add(key)
 
 
 RLS_POLICIES_POSTGRES = [
@@ -1326,12 +1357,7 @@ def _apply_rls(conn: ConnectionWrapper) -> None:
     if backend() != "postgres":
         return
     for stmt in RLS_POLICIES_POSTGRES:
-        try:
-            conn.execute(stmt)
-        except Exception:
-            # Best-effort rollout: some Postgres-compatible offerings do not
-            # expose every feature this deployment uses.
-            pass
+        conn.execute(stmt)
 
 
 def _apply_schema(conn: ConnectionWrapper, kind: str) -> None:
@@ -1348,10 +1374,32 @@ def _apply_schema(conn: ConnectionWrapper, kind: str) -> None:
     migrations = MIGRATIONS_POSTGRES if kind == "postgres" else MIGRATIONS_SQLITE
     conn.executescript(schema)
     for stmt in migrations:
+        if kind == "postgres":
+            conn.execute("SAVEPOINT helio_migration")
         try:
             conn.execute(stmt)
         except Exception:
-            # Best-effort for idempotent migrations on existing DBs.
-            pass
+            # Duplicate columns are expected on older databases. A failed
+            # PostgreSQL statement otherwise poisons the whole transaction.
+            if kind == "postgres":
+                conn.execute("ROLLBACK TO SAVEPOINT helio_migration")
+        finally:
+            if kind == "postgres":
+                conn.execute("RELEASE SAVEPOINT helio_migration")
+    conn.executescript(BRAIN_SCHEMA)
+    conn.executescript(ACCOUNT_SCHEMA)
     if kind == "postgres":
         _apply_rls(conn)
+
+
+ACCOUNT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS account_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_account_tokens_user ON account_tokens(user_id, purpose);
+"""

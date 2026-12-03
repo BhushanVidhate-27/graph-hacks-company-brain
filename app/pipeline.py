@@ -72,7 +72,17 @@ def adopt_chunk(text: str, size: int = 500) -> list[str]:
     sentences = re.split(r"(?<=[.!?])\s+", normalized)
     out: list[str] = []
     buf = ""
+    # Long unpunctuated files must not become one unbounded embedding/chunk.
+    bounded = []
     for sentence in sentences:
+        while len(sentence) > size:
+            cut = sentence.rfind(" ", 0, size + 1)
+            cut = cut if cut > 0 else size
+            bounded.append(sentence[:cut])
+            sentence = sentence[cut:].lstrip()
+        if sentence:
+            bounded.append(sentence)
+    for sentence in bounded:
         sentence = sentence.strip()
         if not sentence:
             continue

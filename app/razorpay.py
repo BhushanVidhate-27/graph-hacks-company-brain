@@ -24,6 +24,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import quote_plus
@@ -546,28 +547,29 @@ def verify_payment_signature(order_id: str, payment_id: str, signature: str) -> 
 
 
 def activate_order(order_id: str, payment_id: str = "") -> dict[str, Any] | None:
-    """Mark an order paid and move the account onto the pack. Idempotent."""
-
+    """Apply an order and its entitlement atomically; repeated callbacks cannot extend it."""
+    from app import db
     with store.connect() as conn:
-        row = conn.execute(
-            "SELECT id, account_id, plan_id, status FROM payment_orders WHERE id = ?",
-            (order_id,),
-        ).fetchone()
+        lock = " FOR UPDATE" if db.backend() == "postgres" else ""
+        row = conn.execute("SELECT id, account_id, plan_id, status FROM payment_orders WHERE id = ?" + lock, (order_id,)).fetchone()
         if not row:
             return None
-        already_paid = row["status"] == "paid"
-        if not already_paid:
-            conn.execute(
-                "UPDATE payment_orders SET status = 'paid', payment_id = ?, paid_at = ? WHERE id = ?",
-                (payment_id or None, store.now_iso(), order_id),
-            )
-    if already_paid:
-        return {"account_id": row["account_id"], "plan_id": row["plan_id"], "plan_name": plans.get_plan(row["plan_id"])["name"]}
-    period_end = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(timespec="seconds")
-    store.upsert_subscription(row["account_id"], plan=row["plan_id"], status="active", current_period_end=period_end, cancel_at_period_end=False)
-    store.audit(row["account_id"], "billing.activated", row["plan_id"], {"provider": "razorpay", "order_id": order_id, "payment_id": payment_id}, actor="system")
-    return {"account_id": row["account_id"], "plan_id": row["plan_id"], "plan_name": plans.get_plan(row["plan_id"])["name"]}
-
+        result = {"account_id": row["account_id"], "plan_id": row["plan_id"], "plan_name": plans.get_plan(row["plan_id"])["name"]}
+        if row["status"] == "paid":
+            return result
+        existing = conn.execute("SELECT plan, current_period_end FROM subscriptions WHERE account_id = ?" + lock, (row["account_id"],)).fetchone()
+        start = datetime.now(timezone.utc)
+        if existing and existing["plan"] == row["plan_id"] and _is_future(existing.get("current_period_end")):
+            start = datetime.fromisoformat(existing["current_period_end"])
+        period_end = (start + timedelta(days=30)).isoformat(timespec="seconds")
+        now = store.now_iso()
+        conn.execute("UPDATE payment_orders SET status = 'paid', payment_id = ?, paid_at = ? WHERE id = ?", (payment_id or None, now, order_id))
+        conn.execute(
+            "INSERT INTO subscriptions (account_id, plan, status, current_period_end, cancel_at_period_end, updated_at) VALUES (?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(account_id) DO UPDATE SET plan = excluded.plan, status = excluded.status, current_period_end = excluded.current_period_end, cancel_at_period_end = excluded.cancel_at_period_end, updated_at = excluded.updated_at",
+            (row["account_id"], row["plan_id"], "active", period_end, False, now))
+    store.audit(row["account_id"], "billing.activated", row["plan_id"], {"provider": "razorpay", "order_id": order_id}, actor="system")
+    return result
 
 def verify_callback_signature(payment_id: str, link_id: str, signature: str) -> bool:
     if not key_secret():
@@ -597,31 +599,24 @@ def activate_link(link_id: str) -> dict[str, Any] | None:
 def _subscription_scope(subscription_id: str, entity: dict[str, Any] | None = None) -> tuple[str | None, str | None]:
     """Resolve (account_id, plan_id) for a Razorpay subscription.
 
-    The local row is authoritative. If a webhook arrives for a subscription
-    created before this deployment (or from the Razorpay dashboard), fall back
-    to the notes, the Razorpay Plan id env mapping, and finally a live fetch.
+    Local checkout records are authoritative. Older/dashboard subscriptions
+    require a server fetch and a configured provider Plan mapping; payment
+    metadata alone must never determine an account's paid entitlement.
     """
 
     row = store.get_payment_subscription(subscription_id) or {}
-    entity = entity or {}
-    notes = entity.get("notes") or {}
-    account_id = row.get("account_id") or notes.get("account_id")
-    plan_id = row.get("plan_id") or notes.get("plan")
-    rzp_plan = (entity.get("plan") or {}).get("id") or entity.get("plan_id")
-    plan_id = plan_id or plan_for_razorpay_plan(rzp_plan)
-
-    if (not account_id or not plans.is_paid(plan_id)) and is_configured():
-        body, _err = _request("GET", f"/subscriptions/{subscription_id}")
-        if body:
-            notes = body.get("notes") or notes
-            account_id = account_id or notes.get("account_id")
-            plan_id = (
-                (plan_id if plans.is_paid(plan_id) else None)
-                or notes.get("plan")
-                or plan_for_razorpay_plan((body.get("plan") or {}).get("id") or body.get("plan_id"))
-            )
-
-    return account_id, (plan_id if plans.is_paid(plan_id) else None)
+    if row.get("account_id") and plans.is_paid(row.get("plan_id")):
+        return row["account_id"], row["plan_id"]
+    if is_configured() and re.fullmatch(r"sub_[A-Za-z0-9_]+", subscription_id):
+        body, error = _request("GET", f"/subscriptions/{subscription_id}")
+        if error:
+            raise RuntimeError("Unable to resolve Razorpay subscription; retry the webhook.")
+        if body and body.get("id") == subscription_id:
+            account_id = (body.get("notes") or {}).get("account_id")
+            plan_id = plan_for_razorpay_plan(body.get("plan_id"))
+            if account_id and plans.is_paid(plan_id):
+                return account_id, plan_id
+    return None, None
 
 
 def fetch_subscription(subscription_id: str) -> dict[str, Any] | None:
@@ -901,22 +896,17 @@ def handle_webhook(raw: bytes, event_id: str | None = None) -> dict[str, Any]:
             if activated:
                 return {"ok": True, "synced": activated["account_id"]}
         order_id = entity.get("order_id") or ""
-        if order_id:
+        order = get_order(order_id) if order_id else None
+        if order and entity.get("amount") == order["amount"] and entity.get("currency") == order["currency"]:
             activated = activate_order(order_id, entity.get("id") or "")
             if activated:
                 return {"ok": True, "synced": activated["account_id"]}
-        notes = entity.get("notes") or {}
-        account_id, plan_id = notes.get("account_id"), notes.get("plan")
-        if account_id and plan_id and plans.get_plan(plan_id) and plans.is_paid(plan_id):
-            period_end = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(timespec="seconds")
-            store.upsert_subscription(account_id, plan=plan_id, status="active", current_period_end=period_end, cancel_at_period_end=False)
-            store.audit(account_id, "billing.activated", plan_id, {"provider": "razorpay", "webhook": event_id or ""}, actor="system")
-            return {"ok": True, "synced": account_id}
 
     if event_type == "order.paid":
         entity = ((payload.get("order") or {}).get("entity") or {})
         order_id = entity.get("id") or ""
-        if order_id:
+        order = get_order(order_id) if order_id else None
+        if order and entity.get("amount_paid") == order["amount"] and entity.get("currency") == order["currency"]:
             activated = activate_order(order_id)
             if activated:
                 return {"ok": True, "synced": activated["account_id"]}
