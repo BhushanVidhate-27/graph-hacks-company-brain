@@ -30,7 +30,20 @@ billing disabled. Startup configuration checks do not replace a security review.
 | Recovery email fails | Check SMTP configuration and delivery logs without exposing reset links |
 | Cost spikes | Restrict expensive endpoints/inference at provider/edge; revoke compromised keys; preserve evidence |
 
-Configure an external uptime monitor and private frontend/backend error alerts.
+The Mapple readiness workflow uses `scripts/check_live_readiness.sh` to probe
+the live Render `/ready` endpoint every ten minutes from 09:00 to 21:00 India
+time. The request can wake an idle instance. Runs validate the readiness
+response and log failures in GitHub Actions. For an immediate check, run
+`bash scripts/check_live_readiness.sh` or dispatch the workflow manually.
+
+The schedule leaves some of Render's shared monthly free hours for the other
+services. Regular traffic also consumes those hours, and GitHub can delay
+scheduled runs. Overnight idle starts, maintenance and quota suspensions can
+still occur. Check the workspace's usage before widening the schedule. See
+[Render's free service limits](https://render.com/docs/free#monthly-usage-limits)
+and [GitHub's scheduling limits](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+Configure private frontend/backend error alerts separately.
 Do not log authorization headers, session cookies, bucket keys, payment details,
 private prompts or document content. The public readiness endpoint alone is not
 an uptime history or SLA.
