@@ -1,0 +1,24 @@
+name: Mapple readiness monitor
+
+on:
+  schedule:
+    # Every 10 minutes during the 09:00–21:00 IST coverage window.
+    - cron: '3,13,23,33,43,53 9-20 * * *'
+      timezone: Asia/Kolkata
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mapple-live-readiness
+  cancel-in-progress: false
+
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check live Mapple readiness
+        run: bash scripts/check_live_readiness.sh
