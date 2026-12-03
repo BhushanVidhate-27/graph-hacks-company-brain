@@ -66,6 +66,7 @@ or a claim that every pre-existing file was created during this session.
 | 24 — Repository cleanup, Dec 3 | Keep the approved frontend and remove other versions | Removed frontend/ and me/ after live verification; archived historical notes; retired duplicate assets, unused visual experiments and obsolete scripts; preserved backend/data/tests and an external recovery copy |
 | 25 — Product rename, Dec 3 | Rename Helio to Mapple | Updated the website, metadata, API/email/checkout copy, desktop artifact names and current documentation; kept existing data paths, cookies, API key prefixes, environment names, deployment URL and provider IDs compatible |
 | 26 — Analytics and founder page, Dec 3 | Add analytics features and a founder workspace | Implemented consented first-party browser events, server activation/payment milestones, real reports, mandatory founder TOTP, account search/suspension, feedback, manual costs and safe error counters; real operator enrollment remains separate |
+| 27 — Feedback and terminal setup, Dec 3 | Refine the feedback form and explain commands after enrollment generation | Added opaque responsive feedback layout, accessible category radios, draft-preserving errors and character count; added a tested Render founder settings helper and exact terminal steps. Live deployment is held to avoid losing the current ephemeral SQLite account |
 
 ### Preserved product choices
 
@@ -1408,3 +1409,25 @@ The dedicated [analytics/founder runbook](handbook/analytics-founder.md) records
 setup, APIs, privacy and remaining limits. The current Render service's mock
 mode and ephemeral SQLite remain separate production blockers. Configure real
 founder enrollment and durable production SQL before relying on business data.
+
+### Feedback refinement and terminal setup candidate
+
+The feedback form now has an opaque background over the brain, a two-column
+desktop layout, stacked mobile layout, accessible Idea/Problem/Other radio
+choices, a character counter, clear focus states and a compact submit action.
+Failed submission keeps the draft; successful persistence resets it. Desktop,
+mobile and keyboard browser checks pass, including a simulated delivery failure
+followed by a real local save. Frontend build/type checks pass.
+
+`scripts/founder_render.py` previews service-level founder settings by default;
+`--apply` saves and verifies only the two founder keys, merging existing entries
+and refusing accidental authenticator rotation. It uses the active Render CLI
+workspace and credential without printing secrets. It does not deploy. Three
+isolated API-stub tests pass; the real read-only preview also passes. This helper
+is not for founder keys managed by environment groups. Full terminal commands
+and authenticator enrollment steps are in the runbook above.
+
+This candidate is not deployed: a fresh deployment can erase current ephemeral
+SQLite accounts and invalidate their enrolled user IDs. Preserve/migrate account
+IDs into durable PostgreSQL before releasing or activating pending founder
+settings. No live user data or founder environment values were changed here.

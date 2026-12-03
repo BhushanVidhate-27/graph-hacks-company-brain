@@ -29,6 +29,64 @@ SQL database; no paid analytics vendor or separate database is required.
    six digits, 30-second steps and one adjacent step are supported. See
    [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238) for the algorithm and vectors.
 
+### Terminal steps after generating the enrollment file
+
+Your file is `~/mapple-founder-enrollment.json`. Do not generate another key
+if this file already exists. On this Mac, open it locally:
+
+```sh
+cd /Users/bhushan/Life/graph-hacks-company-brain
+open -a TextEdit "$HOME/mapple-founder-enrollment.json"
+```
+
+In your authenticator, add a **time-based** account named **Mapple** using the
+file's `authenticator_secret`. This is a setup key, not the six-digit login
+code. The app then shows the rotating six-digit code. No SMS/phone number is
+used. Keep this window/file private; never paste its contents into chat or Git.
+
+The Render CLI is already authenticated on this Mac. Check its account and
+workspace, then preview the two service-level changes without saving anything:
+
+```sh
+render whoami --output json
+render workspace current --output json
+.venv/bin/python scripts/founder_render.py --service srv-db9l2uom7kps73dq32q0
+```
+
+The intended workspace is **Bhushan's workspace** (`tea-db556b942hec73for94g`).
+The helper checks service ownership against the active CLI workspace. It reads
+the enrollment file and merges existing service-level founders, prints no
+secret values, refuses accidental key rotation, and changes no other variables.
+For founder variables managed by an environment group, maintain that group
+instead; this helper is for service-level variables only.
+
+To save and verify those two settings (this does **not** deploy):
+
+```sh
+.venv/bin/python scripts/founder_render.py --service srv-db9l2uom7kps73dq32q0 --apply
+```
+
+**Before deploying:** the existing live instance uses ephemeral SQLite. A fresh
+deployment can erase its accounts and invalidate the enrolled user ID. Configure
+durable PostgreSQL via `DATABASE_URL` and migrate the existing accounts while
+preserving their IDs first. Keep the live instance running until that is done.
+Saving these variables alone does not activate them in the running process.
+
+Once durable storage and account migration are complete, deploy normally so
+the saved variables become active (a restart does not pick up pending settings):
+
+```sh
+render deploys create srv-db9l2uom7kps73dq32q0 --confirm --wait --output json
+curl --fail --silent --show-error https://helio-brain.onrender.com/ready
+open https://helio-brain.onrender.com/founder
+```
+
+Sign in with the account whose user ID is in the enrollment file, then enter
+the code displayed by the authenticator. Real founder settings have not been
+applied automatically by the assistant. The helper uses Render's
+[individual environment-variable API](https://api-docs.render.com/reference/update-env-var)
+and preserves unrelated keys; it never replaces the entire environment list.
+
 Founder access expires after 15 minutes and is bound to the exact ordinary
 session. Codes cannot be reused. Five failed codes lock further attempts for
 15 minutes; counters and lockouts live in SQL. Missing configuration fails
