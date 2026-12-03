@@ -6,6 +6,8 @@ local test service URL. This script never reuses an existing application DB.
 
 import base64
 import os
+import json
+import time
 import sys
 import tempfile
 import uuid
@@ -34,7 +36,7 @@ def main():
                     "USE_MOCK": "1", "HELIO_REQUIRE_AUTH": "1",
                 })
                 from fastapi.testclient import TestClient
-                from app import db, main as api, graph_sync
+                from app import db, main as api, graph_sync, founder
                 db._SCHEMA_READY.clear()
                 with TestClient(api.app) as client:
                     signed = client.post("/api/auth/signup", json={"name": "PG verification", "email": "pg@example.test",
@@ -59,9 +61,21 @@ def main():
                     # Reapplying migrations must preserve uploaded records.
                     db._SCHEMA_READY.clear()
                     assert client.get(f"/api/brains/{personal['id']}/documents").json()["documents"]
+                    # Exercise the new portable operations schema, step-up and aggregates.
+                    user_id = signed.json()["user"]["id"]
+                    mfa_secret = b"disposable-postgres-totp-verification"
+                    os.environ["HELIO_FOUNDER_USER_IDS"] = user_id
+                    os.environ["HELIO_FOUNDER_TOTP_SECRETS"] = json.dumps({user_id: base64.b32encode(mfa_secret).decode()})
+                    code = founder.totp(mfa_secret, int(time.time()//30))
+                    assert client.post("/api/founder/unlock", json={"code": code}).status_code == 200
+                    overview = client.get("/api/founder/overview?days=7")
+                    assert overview.status_code == 200, overview.text
+                    assert overview.json()["summary"]["active_users"] == 1
+                    assert client.get("/api/founder/accounts?search=pg%40").json()["total"] == 1
+                    assert client.post("/api/founder/expenses", json={"category": "hosting", "amount_minor": 100, "currency": "INR", "month": "2026-12"}).status_code == 200
                     projection = graph_sync.process_pending(100)
                     assert projection["processed"] > 0 and projection["failed"] == 0, projection
-                    print("PostgreSQL/pgvector migrations, isolation, retrieval, keys and graph projection passed.")
+                    print("PostgreSQL/pgvector migrations, isolation, retrieval, keys, founder MFA/analytics and graph projection passed.")
         finally:
             admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database)))
 

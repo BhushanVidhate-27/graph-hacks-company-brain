@@ -7,6 +7,7 @@
  * production where the site and API share an origin.
  */
 
+import { visitorHeaders } from "./analytics";
 const envUrl = (import.meta as any).env?.VITE_API_URL as string | undefined;
 
 function defaultApiUrl(): string {
@@ -35,6 +36,7 @@ export class ApiError extends Error {
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
+  for (const [key, value] of Object.entries(visitorHeaders())) headers.set(key, value);
   if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
@@ -177,6 +179,7 @@ export interface BillingSetup {
 
 export interface MeResponse {
   authenticated: boolean;
+  founder?: boolean;
   user?: User;
   account?: Account;
   subscription?: Subscription;

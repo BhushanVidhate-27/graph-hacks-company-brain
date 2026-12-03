@@ -6,7 +6,7 @@ export function authDestination(fallback = "/workspace"): string {
     const url = new URL(next, location.origin);
     if (
       url.origin === location.origin &&
-      ["/workspace", "/account", "/pay", "/billing", "/team-settings", "/accept-invite", "/payment/success"].includes(
+      ["/workspace", "/account", "/founder", "/pay", "/billing", "/team-settings", "/accept-invite", "/payment/success"].includes(
         url.pathname,
       )
     )

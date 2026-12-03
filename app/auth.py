@@ -165,6 +165,10 @@ def identity_for_user(user: dict[str, Any], via: str) -> Identity | None:
     account = store.get_account(user["account_id"])
     if account is None:
         return None
+    with store.connect() as conn:
+        control = conn.execute("SELECT suspended FROM account_controls WHERE account_id = ?", (account["id"],)).fetchone()
+    if control and control["suspended"]:
+        raise HTTPException(403, "This account is suspended. Contact Mapple support.")
     return Identity(
         user=user,
         account=account,
@@ -223,10 +227,12 @@ def require_session(identity: Identity) -> Identity:
 
 def identity_payload(identity: Identity, *, include_usage: bool = True) -> dict[str, Any]:
     from app import plans
+    from app.founder import granted
 
     plan_id = identity.plan
     payload: dict[str, Any] = {
         "authenticated": True,
+        "founder": identity.via == "session" and granted(identity.user["id"]),
         "user": identity.user,
         "account": identity.account,
         "subscription": {

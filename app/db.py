@@ -1388,6 +1388,7 @@ def _apply_schema(conn: ConnectionWrapper, kind: str) -> None:
                 conn.execute("RELEASE SAVEPOINT helio_migration")
     conn.executescript(BRAIN_SCHEMA)
     conn.executescript(ACCOUNT_SCHEMA)
+    conn.executescript(OPERATIONS_SCHEMA)
     if kind == "postgres":
         _apply_rls(conn)
 
@@ -1402,4 +1403,81 @@ CREATE TABLE IF NOT EXISTS account_tokens (
     used_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_account_tokens_user ON account_tokens(user_id, purpose);
+"""
+
+# Portable additive tables: no existing customer rows or billing records change.
+OPERATIONS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS product_events (
+    id TEXT PRIMARY KEY,
+    event TEXT NOT NULL,
+    source TEXT NOT NULL,
+    actor_id TEXT,
+    user_id TEXT,
+    account_id TEXT,
+    path TEXT NOT NULL DEFAULT '',
+    feature TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_product_events_time ON product_events(created_at, event);
+CREATE INDEX IF NOT EXISTS idx_product_events_user ON product_events(user_id, created_at);
+CREATE TABLE IF NOT EXISTS product_milestones (
+    id TEXT PRIMARY KEY,
+    account_id TEXT REFERENCES accounts(id) ON DELETE CASCADE,
+    user_id TEXT REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS account_payment_facts (
+    account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+    first_confirmed_at TEXT NOT NULL,
+    last_confirmed_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS founder_mfa (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    last_counter INTEGER NOT NULL DEFAULT -1,
+    failures INTEGER NOT NULL DEFAULT 0,
+    locked_until TEXT
+);
+CREATE TABLE IF NOT EXISTS founder_sessions (
+    token_hash TEXT PRIMARY KEY,
+    session_hash TEXT NOT NULL REFERENCES sessions(token_hash) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS founder_audit (
+    id TEXT PRIMARY KEY,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS account_controls (
+    account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+    suspended INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS founder_expenses (
+    id TEXT PRIMARY KEY,
+    category TEXT NOT NULL,
+    amount_minor INTEGER NOT NULL,
+    currency TEXT NOT NULL,
+    month TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_founder_expenses_month ON founder_expenses(month);
+CREATE TABLE IF NOT EXISTS customer_feedback (
+    id TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    category TEXT NOT NULL,
+    message TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_time ON customer_feedback(created_at);
+CREATE TABLE IF NOT EXISTS operations_errors (
+    id TEXT PRIMARY KEY,
+    route TEXT NOT NULL,
+    method TEXT NOT NULL,
+    status INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_operations_errors_time ON operations_errors(created_at);
 """

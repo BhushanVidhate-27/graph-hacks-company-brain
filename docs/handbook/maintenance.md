@@ -47,6 +47,12 @@ data; never point destructive test setup at a production database.
 
 ## Minimal founder dashboard specification
 
+Implemented 2026-12-03: see [analytics and founder operations](analytics-founder.md).
+The original specification below includes future financial/ingestion coverage;
+do not treat every desired metric as implemented. The SQLite/isolated-graph
+regression suite now has 1,155 passing tests, including 23 new analytics/founder
+cases. Disposable PostgreSQL also verifies MFA, aggregates, search and costs.
+
 Show real accounts/users, successful first-source activation, active accounts,
 failed ingestion, query usage, confirmed subscriptions and support feedback.
 Separate recurring MRR from one-time revenue. Expenses and gross margin require
@@ -63,6 +69,8 @@ other tenants. Avoid invented metrics or charts before data exists.
 - Fixed new PostgreSQL vector schema size to match the 384-dimensional pipeline.
 - Tightened payment capture/order mapping and tested duplicate/underpaid events.
 - Prepared this handbook and launch backlog for Notion publication.
+- Added first-party consented analytics, server activation/payment milestones,
+  private founder MFA dashboard, account suspension/restore, feedback and costs.
 
 Notion sync is manual for now. After connection, store real page URLs in the
 handbook index and update corresponding pages whenever a behavior changes.

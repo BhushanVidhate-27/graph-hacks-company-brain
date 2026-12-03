@@ -131,3 +131,5 @@ def record(identity: auth.Identity | None, *, question: str = "") -> None:
         kind="question",
         meta={"chars": len(question)},
     )
+    from app import analytics
+    analytics.action(identity, "question")

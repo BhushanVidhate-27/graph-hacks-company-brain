@@ -416,6 +416,9 @@ def _apply_checkout_completed(obj: dict[str, Any]) -> bool:
         stripe_subscription_id=subscription_id,
         cancel_at_period_end=False,
     )
+    if obj.get("payment_status") == "paid" and obj.get("invoice"):
+        from app.analytics import payment
+        payment(account_id, str(obj["invoice"]))
     return True
 
 
@@ -447,6 +450,9 @@ def _apply_subscription_event(obj: dict[str, Any], *, deleted: bool = False) -> 
     )
     if customer_id:
         store.set_stripe_customer(account_id, customer_id)
+    if deleted or obj.get("cancel_at_period_end"):
+        from app.analytics import record
+        record("subscription_cancelled", account_id=account_id, dedupe=str(subscription_id))
     return True
 
 
@@ -461,6 +467,9 @@ def _apply_invoice_event(obj: dict[str, Any], *, paid: bool) -> bool:
         status="active" if paid else "past_due",
         stripe_customer_id=customer_id,
     )
+    if paid and obj.get("amount_paid", 0) > 0 and obj.get("id"):
+        from app.analytics import payment
+        payment(subscription["account_id"], str(obj["id"]))
     return True
 
 

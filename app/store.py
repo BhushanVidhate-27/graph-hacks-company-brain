@@ -1254,6 +1254,9 @@ def invite_member(account_id: str, email: str, role: str = "reader") -> dict[str
 def audit(account_id: str, action: str, target: str = "", meta: dict[str, Any] | None = None, actor: str = "system") -> None:
     with connect() as conn:
         conn.execute("INSERT INTO audit_log (id, account_id, actor, action, target, meta, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", (new_id("aud"), account_id, actor, action[:40], target[:200], json.dumps(meta or {}), now_iso()))
+    if action.startswith("billing."):
+        from app.analytics import billing_audit
+        billing_audit(account_id, action, target, meta or {})
 
 
 def list_audit(account_id: str, limit: int = 20) -> list[dict[str, Any]]:

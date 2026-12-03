@@ -30,6 +30,7 @@ outstanding. No readiness percentage is assigned without evidence.
 13. [Coverage of your full SaaS suggestion list](#coverage-of-your-saas-launch-suggestions)
 14. [Catalog defaults and operating costs](#catalog-defaults-and-operating-costs)
 15. [Handoff and next release](#handoff-and-next-release)
+16. [Analytics and founder release](#analytics-and-founder-release)
 
 ## Work timeline and decisions
 
@@ -64,6 +65,7 @@ or a claim that every pre-existing file was created during this session.
 | 23 — Render replacement, Dec 3 | Check service srv-db9l2uom7kps73dq32q0 and replace the old website | Refreshed access to the owning account; deployed revision 42642cd as dep-dc8fg4vf3r2c73ep32r0; verified public routes, auth boundary, asset hashes and browser behavior |
 | 24 — Repository cleanup, Dec 3 | Keep the approved frontend and remove other versions | Removed frontend/ and me/ after live verification; archived historical notes; retired duplicate assets, unused visual experiments and obsolete scripts; preserved backend/data/tests and an external recovery copy |
 | 25 — Product rename, Dec 3 | Rename Helio to Mapple | Updated the website, metadata, API/email/checkout copy, desktop artifact names and current documentation; kept existing data paths, cookies, API key prefixes, environment names, deployment URL and provider IDs compatible |
+| 26 — Analytics and founder page, Dec 3 | Add analytics features and a founder workspace | Implemented consented first-party browser events, server activation/payment milestones, real reports, mandatory founder TOTP, account search/suspension, feedback, manual costs and safe error counters; real operator enrollment remains separate |
 
 ### Preserved product choices
 
@@ -165,8 +167,8 @@ is listed separately. This is an internal inventory, not marketing copy.
 | Support forms | SMTP delivery with honest failure states | Implemented; unavailable until SMTP is configured |
 | Status | Current backend readiness response | Implemented; external uptime history and alerting not configured |
 | Desktop | Local FastAPI + SQLite packaged with chosen web frontend; build workflow | Development sources/build exist; unsigned, no verified Windows release or auto-update |
-| Analytics / errors | No PostHog or Sentry integration found in selected frontend | Planned; privacy review precedes collection |
-| Founder admin | Account UI exists; platform operator dashboard does not | Planned; requires separate server authorization and MFA |
+| Analytics / errors | First-party consented events, server milestones, usage/cohorts and safe 5xx counters | Implemented; no replay or external vendor; coverage/retention limits documented |
+| Founder admin | `/founder`, explicit user-ID grants, mandatory TOTP, real metrics, customer search, audited suspension, feedback and manual costs | Implemented; real operator enrollment and durable production database remain necessary |
 | SEO | Page metadata exists in routes | Partial; verify production canonical URLs, sitemap, robots and social previews |
 | Legal / trust | Public informational pages exist | Draft content; separate final terms/refund/cookie policies and operator details need review |
 | Connectors | Existing integration APIs and adapters | Partial; advertise only individually verified connectors |
@@ -207,7 +209,7 @@ not guaranteed; set explicit operating budgets.
 | P03 | Publish billing policies | Refund, cancellation, renewal, tax/invoice and support terms match actual provider/product behavior |
 | P04 | Backups and restoration | Encrypted off-host SQL, originals and credential-key backup is restored into a spare environment and checked; recovery objectives agreed |
 | P05 | Release and rollback rehearsal | Staging migration, deploy, smoke check and compatible rollback completed; destructive schema changes have a recovery path |
-| P06 | Platform admin with MFA | Server-authorized operator role separate from workspace owner; real users/accounts, billing status, failures and audited actions; no unrestricted browser-only gate |
+| P06 | Configure and exercise founder access | Dashboard, user-ID authorization, mandatory TOTP, real metrics and audited suspension exist; enroll the real operator and verify on durable staging/production SQL |
 | P07 | Account lifecycle and privacy | Email verification, account deletion/export, retention and token/session revocation are implemented and documented across SQL, originals, graph and backups |
 | P08 | Abuse and spending controls | Shared rate limiting, upload/storage quotas, inference timeouts, concurrency limits, per-account spend cap and operator AI kill switch are exercised |
 | P09 | Domain and security review | HTTPS/cookies/CSP/cross-origin controls tested on target domain; dependency/secret scans and authorization regression suite pass |
@@ -215,9 +217,9 @@ not guaranteed; set explicit operating budgets.
 
 ### Measure and improve after a usable beta
 
-- Add one product analytics tool, such as PostHog, after deciding consent and
-  retention. Keep session replay off on auth, billing and private knowledge
-  screens initially. Do not add overlapping GA/Clarity/replay systems by default.
+- First-party analytics now supplies consent, retention, safe events and private
+  reports. Validate beta cohorts before adding PostHog or another overlapping
+  vendor. Session replay remains disabled.
 - Track `landing_viewed`, `cta_clicked`, `signup_started`, `signup_completed`,
   `brain_created`, `source_uploaded`, `first_action_completed`,
   `pricing_viewed`, `checkout_started`, `payment_succeeded`,
@@ -662,13 +664,25 @@ No automatic documentation synchronization or scheduled maintenance is enabled.
 
 ## Complete registered HTTP route inventory
 
-Extracted from the selected API modules on 2026-12-02. Some legacy routes have
+Updated for the selected API modules on 2026-12-03. Some legacy routes have
 additional plan/role gates or are disabled in production; route registration
 alone does not guarantee availability or a finished frontend. Consult the
 handler and live API schema for request/response details.
 
 | Method | Path | Handler |
 | --- | --- | --- |
+| GET | `/api/analytics/config` | `analytics.config` |
+| POST | `/api/analytics/events` | `analytics.capture` |
+| POST | `/api/analytics/feedback` | `analytics.feedback` |
+| GET | `/api/founder/access` | `founder.access` |
+| POST | `/api/founder/unlock` | `founder.unlock` |
+| POST | `/api/founder/lock` | `founder.lock` |
+| GET | `/api/founder/overview` | `founder.overview` |
+| GET | `/api/founder/accounts` | `founder.accounts` |
+| POST | `/api/founder/accounts/{account_id}/suspension` | `founder.suspend` |
+| POST | `/api/founder/expenses` | `founder.expense` |
+| DELETE | `/api/founder/expenses/{expense_id}` | `founder.delete_expense` |
+| POST | `/api/founder/feedback/{feedback_id}` | `founder.feedback_state` |
 | GET | `/ready` | `main.readiness` |
 | GET | `/health` | `main.health` |
 | POST | `/ask` | `main.ask` |
@@ -1005,11 +1019,10 @@ been implemented.
 
 ### 2. Analytics, events and conversion funnel
 
-Use one product analytics system initially. The prior backlog names PostHog as
-a candidate; no tracker has been installed by this documentation task. Session
-replay should initially remain off on auth, billing and private knowledge
-screens. Masking, sensitive-data exclusion, retention and consent decisions
-precede enabling collection.
+First-party analytics is implemented as of 2026-12-03, with explicit browser
+consent, safe allowlists, server milestones and configurable retention. No
+external analytics vendor or session replay is installed. The release section
+below records the implemented definitions and remaining setup.
 
 | Event from your list | Mapple definition / source |
 | --- | --- |
@@ -1026,7 +1039,8 @@ precede enabling collection.
 | `subscription_cancelled` | Confirmed recurring cancellation; distinguish request and effective end |
 | `feedback_submitted` | Actual accepted/delivered feedback; never a fake success toast |
 
-Mapple-specific events also include `brain_created` and `source_uploaded`.
+Additional standalone `brain_created` / `source_uploaded` events remain future
+options; uploads currently use `feature_used` with feature `upload`.
 Alternative names from your second list map as follows: `signed_up` →
 `signup_completed`, `activated` / `used_core_feature` →
 `first_action_completed` / `feature_used`, `upgraded` →
@@ -1039,8 +1053,9 @@ paid example is illustrative and is not Mapple customer data.
 
 ### 3. Founder/admin dashboard
 
-Pending. Keep it small and server-authorized with an operator identity separate
-from a workspace owner, preferably MFA. Include:
+The private dashboard is implemented with user-ID grants, mandatory TOTP and
+audited account controls. Real operator enrollment remains necessary. The
+original desired scope below includes future financial/ingestion/feature controls:
 
 - User/account management, subscription state and an audited suspension workflow.
 - Active accounts, successful activation and core-feature usage.
@@ -1298,3 +1313,98 @@ details. This is not a claim of completed paid-launch gates or signed installers
 
 **Source files:** `docs/handbook/`, `docs/production.md`,
 `docs/database-architecture.md`, `desktop/README.md`.
+
+## Analytics and founder release
+
+Added on 2026-12-03 without changing the existing public layout or brand.
+`/founder` uses a quiet operations layout with five sections: Overview,
+Accounts, Feedback, Costs and Activity. The account page links it only for
+server-allowlisted founders. Knowing the URL or owning a workspace grants no
+platform access. Unauthorized calls cannot read cross-account data.
+
+**Included functions/features:** real total users/accounts, selected-period
+active users, confirmed paying accounts, daily usage, feature counts, signup
+cohort milestones, consented browser event counts, paginated customer search,
+subscription/access status, audited suspension/restore, feedback open/resolved,
+monthly manual expenses with currency totals, captured one-time orders, safe
+HTTP 5xx route counters and founder audit records. No illustrative customer
+data, MRR, ARR, profit, churn rates or currency conversion is presented as real.
+Recurring invoice/refund accounting, spend alerts, deep error traces, external
+uptime monitoring and broad feature switches remain future work.
+
+**Privacy:** browser analytics waits for explicit acceptance, supports decline
+and withdrawal at `/privacy#analytics`, removes its local visitor ID on opt-out,
+respects DNT/GPC, and is disabled in desktop mode. No session replay,
+autocapture, referrer URLs or third-party analytics SDK is installed. Client
+events accept only event/visitor UUIDs, enumerated events/features and allowed
+pathnames. Query strings, hashes, credentials, private text and arbitrary
+properties are excluded. Business events are generated after successful server
+operations; payment events follow provider confirmation rather than return URLs.
+
+**Definitions:** activation is a brain search returning source passages.
+Source onboarding completes after an activated user opens an original source,
+or the existing server onboarding checklist reports complete.
+Signup-cohort milestones independently measure accounts with an instrumented
+signup in the reporting window; they are not an ordered anonymous funnel.
+Browser IDs represent opted-in browsers, not verified people. Paying accounts
+require a confirmed payment recorded since installation plus an active paid
+plan. Captured cash covers one-time orders only. Historical data before this
+instrumentation is not invented or backfilled. Reports use UTC boundaries.
+
+**Storage:** new portable SQL tables hold product events, durable deduplication
+milestones, confirmed-payment facts, founder MFA/restricted sessions/audit,
+account suspension flags, feedback, expenses and safe error counters. Existing
+accounts/payments/data identifiers are preserved. Event/error retention defaults
+to 90 days (configurable 7–365) and runs on subsequent event writes; founder
+audit, expenses, feedback and ordinary business records are separate lifecycles.
+No external cleanup scheduler or additional database service was provisioned.
+
+**Founder setup:** sign into your real account and visit `/founder` to read your
+user ID. A trusted deployment operator runs `scripts/founder_setup.py` with
+that ID and an output path outside the repository. It writes a new private
+0600 enrollment file containing an independent random authenticator secret,
+enrollment URI and environment values; it does not grant access or change
+deployment settings. Privately enroll the authenticator and configure
+`HELIO_FOUNDER_USER_IDS` (approved existing user IDs) and
+`HELIO_FOUNDER_TOTP_SECRETS` (JSON user-ID-to-Base32-secret map) in deployment
+secret storage. Merge existing founders rather than replacing their values.
+Never commit or share the enrollment file/URI/secrets. No founder identity or
+MFA secret is embedded in this handbook or the source.
+
+Mandatory six-digit TOTP uses 30-second periods and one adjacent time step.
+Codes cannot be reused; five failed attempts lock verification for 15 minutes.
+Unlocked access also expires after 15 minutes and is tied to the exact signed-in
+session. Cookies are HttpOnly, with SameSite Strict for founder access. Missing
+configuration fails closed. Locking/sign-out or removal of the grant denies
+access; lost authenticators require operator rotation and session revocation.
+Suspension signs out account members and denies existing API keys while
+suspended; restore re-enables unrevoked keys but does not recreate sessions.
+Billing is unaffected. Founder accounts cannot be suspended through this page.
+
+**New backend function index:**
+
+- `app.analytics`: `enabled`, `retention_days`, `visitor`, `record`, `action`,
+  `original_opened`, `payment`, `billing_audit`, `error`, `config`, `capture`, `feedback`.
+- `app.founder`: `granted`, `require_founder`, `digest`, `secret_for`, `totp`,
+  `audit`, `access`, `unlock`, `lock`, `overview`, `accounts`, `suspend`,
+  `expense`, `delete_expense`, `feedback_state`.
+- `scripts.founder_setup.main`: private, explicit operator enrollment generation.
+- New frontend route: `/founder`; analytics preferences live on the existing
+  `/privacy` route and feedback lives on `/account`.
+- New HTTP routes are included in the complete route inventory above. Full
+  request/response schemas are available in `/openapi.json`.
+
+**Verification:** 1,155 backend tests pass, including 23 founder/analytics cases.
+Disposable PostgreSQL/pgvector validates additive migrations, founder MFA,
+aggregate/search/expense queries, account isolation and graph projection. Tests
+cover the RFC TOTP vector, reuse/lockouts/expiry, API-key denial, event spoofing,
+consent/privacy headers, rate/payload limits, activation deduplication, feedback,
+costs and suspension. No real payment or email is sent by these checks.
+Desktop/mobile browser checks also pass for consent and opt-out, safe payloads,
+owner denial, founder MFA/locking, suspension/restore, feedback, costs, all five
+dashboard sections and the existing account/brain/key/payment-state flow.
+
+The dedicated [analytics/founder runbook](handbook/analytics-founder.md) records
+setup, APIs, privacy and remaining limits. The current Render service's mock
+mode and ephemeral SQLite remain separate production blockers. Configure real
+founder enrollment and durable production SQL before relying on business data.

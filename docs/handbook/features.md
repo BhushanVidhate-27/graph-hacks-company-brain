@@ -1,6 +1,6 @@
 # Feature register
 
-Snapshot: 2026-12-02. “Implemented” means source exists; live provider validation
+Snapshot: 2026-12-03. “Implemented” means source exists; live provider validation
 is listed separately. This is an internal inventory, not marketing copy.
 
 | Area | Current behavior | State / remaining verification |
@@ -30,8 +30,8 @@ is listed separately. This is an internal inventory, not marketing copy.
 | Support forms | SMTP delivery with honest failure states | Implemented; unavailable until SMTP is configured |
 | Status | Current backend readiness response | Implemented; external uptime history and alerting not configured |
 | Desktop | Local FastAPI + SQLite packaged with chosen web frontend; build workflow | Development sources/build exist; unsigned, no verified Windows release or auto-update |
-| Analytics / errors | No PostHog or Sentry integration found in selected frontend | Planned; privacy review precedes collection |
-| Founder admin | Account UI exists; platform operator dashboard does not | Planned; requires separate server authorization and MFA |
+| Analytics / errors | First-party consented browser events, server milestones/usage, cohorts and safe 5xx counters | Implemented; no replay or external vendor; retention and coverage limits documented |
+| Founder admin | Private `/founder`, user-ID grants, TOTP MFA, real metrics, customer search, audited suspension/restore, feedback and manual costs | Implemented; real founder grant/enrollment and durable production DB configuration remain |
 | SEO | Page metadata exists in routes | Partial; verify production canonical URLs, sitemap, robots and social previews |
 | Legal / trust | Public informational pages exist | Draft content; separate final terms/refund/cookie policies and operator details need review |
 | Connectors | Existing integration APIs and adapters | Partial; advertise only individually verified connectors |

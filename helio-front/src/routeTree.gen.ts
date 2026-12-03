@@ -28,6 +28,7 @@ import { Route as EventRouteImport } from './routes/event'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as FounderRouteImport } from './routes/founder'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LandingRouteImport } from './routes/landing'
 import { Route as LoginRouteImport } from './routes/login'
@@ -144,6 +145,11 @@ const FeaturesRoute = FeaturesRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FounderRoute = FounderRouteImport.update({
+  id: '/founder',
+  path: '/founder',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -277,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/founder': typeof FounderRoute
   '/how-it-works': typeof HowItWorksRoute
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
@@ -320,6 +327,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/founder': typeof FounderRoute
   '/how-it-works': typeof HowItWorksRoute
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
@@ -364,6 +372,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/founder': typeof FounderRoute
   '/how-it-works': typeof HowItWorksRoute
   '/landing': typeof LandingRoute
   '/login': typeof LoginRoute
@@ -409,6 +418,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/forgot-password'
+    | '/founder'
     | '/how-it-works'
     | '/landing'
     | '/login'
@@ -452,6 +462,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/forgot-password'
+    | '/founder'
     | '/how-it-works'
     | '/landing'
     | '/login'
@@ -495,6 +506,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/forgot-password'
+    | '/founder'
     | '/how-it-works'
     | '/landing'
     | '/login'
@@ -539,6 +551,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   FeaturesRoute: typeof FeaturesRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  FounderRoute: typeof FounderRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LandingRoute: typeof LandingRoute
   LoginRoute: typeof LoginRoute
@@ -696,6 +709,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/founder': {
+      id: '/founder'
+      path: '/founder'
+      fullPath: '/founder'
+      preLoaderRoute: typeof FounderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -875,6 +895,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   FeaturesRoute: FeaturesRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  FounderRoute: FounderRoute,
   HowItWorksRoute: HowItWorksRoute,
   LandingRoute: LandingRoute,
   LoginRoute: LoginRoute,

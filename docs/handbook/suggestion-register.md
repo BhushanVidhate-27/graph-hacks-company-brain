@@ -37,11 +37,10 @@ been implemented.
 
 ## 2. Analytics, events and conversion funnel
 
-Use one product analytics system initially. The prior backlog names PostHog as
-a candidate; no tracker has been installed by this documentation task. Session
-replay should initially remain off on auth, billing and private knowledge
-screens. Masking, sensitive-data exclusion, retention and consent decisions
-precede enabling collection.
+First-party analytics is implemented as of 2026-12-03, with explicit browser
+consent, safe event allowlists, server milestones and configurable retention.
+No external analytics vendor or session replay is installed. See
+[analytics and founder operations](analytics-founder.md) for definitions and limits.
 
 | Event from your list | Mapple definition / source |
 | --- | --- |
@@ -58,7 +57,8 @@ precede enabling collection.
 | `subscription_cancelled` | Confirmed recurring cancellation; distinguish request and effective end |
 | `feedback_submitted` | Actual accepted/delivered feedback; never a fake success toast |
 
-Mapple-specific events also include `brain_created` and `source_uploaded`.
+Additional standalone `brain_created` / `source_uploaded` events remain future
+options; uploads currently use `feature_used` with feature `upload`.
 Alternative names from your second list map as follows: `signed_up` →
 `signup_completed`, `activated` / `used_core_feature` →
 `first_action_completed` / `feature_used`, `upgraded` →
@@ -71,8 +71,10 @@ paid example is illustrative and is not Mapple customer data.
 
 ## 3. Founder/admin dashboard
 
-Pending. Keep it small and server-authorized with an operator identity separate
-from a workspace owner, preferably MFA. Include:
+The private dashboard is implemented with explicit user-ID grants, mandatory
+TOTP and audited account controls. Real operator enrollment remains necessary.
+The full original suggestion list remains below; recurring financial metrics,
+spending alerts, failed-ingestion detail and broad feature controls remain future work:
 
 - User/account management, subscription state and an audited suspension workflow.
 - Active accounts, successful activation and core-feature usage.

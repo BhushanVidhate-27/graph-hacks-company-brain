@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
+import { AnalyticsPreferences } from "@/components/site/Analytics";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/privacy")({
   component: Privacy,
 });
 
-const LAST_UPDATED = "16 November 2026";
+const LAST_UPDATED = "3 December 2026";
 
 function Privacy() {
   return (
@@ -41,6 +42,7 @@ function Privacy() {
         sub="Clear information about how Mapple handles data, governs use of the service, and uses cookies."
       />
 
+      <AnalyticsPreferences />
       <section className="px-4 py-8">
         <Reveal className="glass-strong mx-auto max-w-4xl rounded-[28px] p-6 sm:p-8">
           <p className="text-[13px] font-medium text-solar">Plain-language summary</p>

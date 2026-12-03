@@ -138,6 +138,9 @@ async def canonical_urls_and_headers(request: Request, call_next):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     response.headers.setdefault("Content-Security-Policy", CSP)
+    if path == "/founder" or path.startswith("/api/founder/"):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        response.headers["Cache-Control"] = "no-store"
 
     if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
         response.headers.setdefault(
@@ -147,7 +150,7 @@ async def canonical_urls_and_headers(request: Request, call_next):
     content_type = response.headers.get("content-type", "")
     if path.startswith(ASSET_PREFIXES) and "text/html" not in content_type:
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-    elif "text/html" in content_type:
+    elif "text/html" in content_type and path != "/founder":
         response.headers["Cache-Control"] = "no-cache"
     elif path in ("/sitemap.xml", "/robots.txt", "/site.webmanifest"):
         response.headers["Cache-Control"] = "public, max-age=3600"

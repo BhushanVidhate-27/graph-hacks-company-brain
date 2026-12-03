@@ -86,6 +86,9 @@ def confirmation(request: Request, session_id: str = "", order_id: str = ""):
                                   stripe_customer_id=checkout.get("customer"), stripe_subscription_id=subscription_id,
                                   current_period_end=billing._iso_from_unix(subscription.get("current_period_end")),
                                   cancel_at_period_end=bool(subscription.get("cancel_at_period_end")))
+        if checkout.get("payment_status") == "paid" and checkout.get("invoice"):
+            from app.analytics import payment
+            payment(identity.account["id"], str(checkout["invoice"]))
         return {"state": "confirmed", "plan": plan_id, "message": plans.get_plan(plan_id)["name"] + " is confirmed for your account."}
     if order_id:
         if not re.fullmatch(r"order_[A-Za-z0-9]{4,120}", order_id):

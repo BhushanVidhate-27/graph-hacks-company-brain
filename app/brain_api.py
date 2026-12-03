@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, SecretStr
 
-from app import auth, brains, db, knowledge, object_storage, retrieval, store
+from app import analytics, auth, brains, db, knowledge, object_storage, retrieval, store
 
 router = APIRouter(prefix="/api")
 
@@ -91,6 +91,7 @@ def original_document(brain_id: str, document_id: str, request: Request):
         raw = object_storage.read_bytes(identity.account["id"], brain["workspace_id"], document["object_uri"])
     except object_storage.StorageUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
+    analytics.original_opened(identity, request)
     return Response(raw, media_type="application/octet-stream", headers={
         "Content-Disposition": f"attachment; filename*=UTF-8''{quote(document['title'], safe='')}"})
 
@@ -109,6 +110,7 @@ def upload(brain_id: str, req: Upload, request: Request):
         raise HTTPException(503, str(exc)) from exc
     store.audit(identity.account["id"], "knowledge.upload", result["canonical_document_id"],
                 {"brain_id": brain_id}, actor=identity.user["id"])
+    analytics.action(identity, "upload", request)
     return {"ok": True, **result}
 
 
@@ -116,7 +118,9 @@ def upload(brain_id: str, req: Upload, request: Request):
 def retrieve(brain_id: str, req: Query, request: Request):
     identity = auth.require_identity(request)
     brain = brains.require(identity, brain_id)
-    return retrieval.hybrid_search(identity.account["id"], req.query, workspace_id=brain["workspace_id"], limit=req.limit)
+    result = retrieval.hybrid_search(identity.account["id"], req.query, workspace_id=brain["workspace_id"], limit=req.limit)
+    analytics.action(identity, "retrieve", request, activated=bool(result.get("results")))
+    return result
 
 
 @router.get("/brains/{brain_id}/storage")
@@ -151,6 +155,7 @@ def connect_storage(brain_id: str, req: StorageConnection, request: Request):
     except RuntimeError as exc:
         raise HTTPException(503, str(exc)) from exc
     store.audit(identity.account["id"], "storage.connect", brain_id, {"provider": req.provider}, actor=identity.user["id"])
+    analytics.record("feature_used", identity=identity, feature="storage", request=request)
     return {"ok": True, "storage": result}
 
 
@@ -163,4 +168,5 @@ def agent_key(brain_id: str, req: AgentKey, request: Request):
         raise HTTPException(422, "Agent keys can only access agent brains.")
     key, record = store.create_api_key(identity.account["id"], identity.user["id"], req.name, workspace_id=brain["workspace_id"])
     store.audit(identity.account["id"], "agent.key.create", record["id"], {"brain_id": brain_id}, actor=identity.user["id"])
+    analytics.record("feature_used", identity=identity, feature="agent_key", request=request)
     return {"ok": True, "key": key, "record": record, "brain_id": brain_id, "workspace_id": brain["workspace_id"]}

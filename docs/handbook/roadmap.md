@@ -27,7 +27,7 @@ not guaranteed; set explicit operating budgets.
 | P03 | Publish billing policies | Refund, cancellation, renewal, tax/invoice and support terms match actual provider/product behavior |
 | P04 | Backups and restoration | Encrypted off-host SQL, originals and credential-key backup is restored into a spare environment and checked; recovery objectives agreed |
 | P05 | Release and rollback rehearsal | Staging migration, deploy, smoke check and compatible rollback completed; destructive schema changes have a recovery path |
-| P06 | Platform admin with MFA | Server-authorized operator role separate from workspace owner; real users/accounts, billing status, failures and audited actions; no unrestricted browser-only gate |
+| P06 | Configure and exercise founder access | Dashboard, separate user-ID authorization, mandatory TOTP, real metrics and audited suspension exist; enroll the real operator and verify on durable staging/production SQL |
 | P07 | Account lifecycle and privacy | Email verification, account deletion/export, retention and token/session revocation are implemented and documented across SQL, originals, graph and backups |
 | P08 | Abuse and spending controls | Shared rate limiting, upload/storage quotas, inference timeouts, concurrency limits, per-account spend cap and operator AI kill switch are exercised |
 | P09 | Domain and security review | HTTPS/cookies/CSP/cross-origin controls tested on target domain; dependency/secret scans and authorization regression suite pass |
@@ -35,9 +35,9 @@ not guaranteed; set explicit operating budgets.
 
 ## Measure and improve after a usable beta
 
-- Add one product analytics tool, such as PostHog, after deciding consent and
-  retention. Keep session replay off on auth, billing and private knowledge
-  screens initially. Do not add overlapping GA/Clarity/replay systems by default.
+- First-party analytics now supplies consent, retention, safe events and private
+  reports. Validate beta cohorts before adding PostHog or another overlapping
+  vendor. Session replay remains disabled.
 - Track `landing_viewed`, `cta_clicked`, `signup_started`, `signup_completed`,
   `brain_created`, `source_uploaded`, `first_action_completed`,
   `pricing_viewed`, `checkout_started`, `payment_succeeded`,

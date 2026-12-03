@@ -55,6 +55,8 @@ from app import plans as plan_service
 from app import retrieval as retrieval_service
 from app import store
 from app import usage as usage_service
+from app import analytics
+from app.founder import router as founder_router
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -590,6 +592,8 @@ app = FastAPI(title="Mapple company brain", version="0.2.0", lifespan=lifespan)
 app.include_router(brain_router)
 app.include_router(commerce_router)
 app.include_router(account_router)
+app.include_router(analytics.router)
+app.include_router(founder_router)
 
 # CORS.
 #
@@ -640,7 +644,15 @@ async def protect_browser_requests(request: Request, call_next):
                 return JSONResponse(status_code=413, content={"detail": "Request exceeds the upload limit."})
         except ValueError:
             return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length."})
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        route = request.scope.get("route")
+        analytics.error(getattr(route, "path", ""), request.method, 500)
+        raise
+    if response.status_code >= 500:
+        route = request.scope.get("route")
+        analytics.error(getattr(route, "path", ""), request.method, response.status_code)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     return response
@@ -794,6 +806,7 @@ def signup(req: SignupRequest, request: Request, response: Response):
         subscription=created["subscription"],
         via="session",
     )
+    analytics.record("signup_completed", identity=identity, request=request, dedupe=identity.user["id"])
     return auth_service.identity_payload(identity)
 
 
@@ -1173,6 +1186,8 @@ def update_onboarding(req: OnboardingUpdateRequest, request: Request):
         dismissed=req.dismissed,
         mark_complete=req.mark_complete,
     )
+    if onboarding["completed"]:
+        analytics.record("onboarding_completed", identity=identity, request=request, dedupe=identity.account["id"])
     return {"ok": True, "onboarding": onboarding}
 
 
@@ -1273,6 +1288,7 @@ def billing_checkout(req: CheckoutRequest, request: Request):
     if not result.get("ok"):
         status = 503 if result.get("error") == "billing_not_configured" else 400
         return JSONResponse(status_code=status, content=result)
+    analytics.record("checkout_started", identity=identity, request=request)
     return result
 
 
@@ -1304,6 +1320,7 @@ def razorpay_order(req: RazorpayOrderRequest, request: Request):
     if not result.get("ok"):
         status = 503 if result.get("error") == "billing_not_configured" else 400
         return JSONResponse(status_code=status, content=result)
+    analytics.record("checkout_started", identity=identity, request=request)
     return result
 
 

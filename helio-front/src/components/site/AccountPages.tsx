@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PageHero } from "./PageHero";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/helio-api";
+import { FeedbackForm } from "./FeedbackForm";
 export function SignInPrompt() {
   const next = typeof window === "undefined" ? "/workspace" : location.pathname + location.search;
   return (
@@ -82,6 +83,7 @@ export function AccountPage() {
               <a className="button" href="/team-settings">
                 Team
               </a>
+              {me.founder && <a className="button" href="/founder">Founder workspace</a>}
               <button className="button" disabled={busy} onClick={logout}>
                 {busy ? "Logging out…" : "Log out"}
               </button>
@@ -91,6 +93,7 @@ export function AccountPage() {
                 {error}
               </p>
             )}
+            <FeedbackForm />
           </>
         )}
       </div>

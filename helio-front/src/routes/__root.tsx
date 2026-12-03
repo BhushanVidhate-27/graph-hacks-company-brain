@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 
 import appCss from "../styles.css?url";
@@ -17,6 +17,8 @@ import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { MappleMark } from "@/components/site/Logo";
 import { RotatingBrain } from "@/components/site/RotatingBrain";
+import { Analytics } from "@/components/site/Analytics";
+import "@/founder.css";
 
 function NotFoundComponent() {
   return (
@@ -157,17 +159,29 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const [founder, setFounder] = useState(false);
+  useEffect(() => {
+    // The static SPA shell is prerendered at /. Read the committed browser URL
+    // after hydration and navigation, rather than its prerendered route state.
+    const sync = () => setFounder(window.location.pathname.replace(/\/$/, "") === "/founder");
+    sync();
+    return router.subscribe("onResolved", sync);
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RotatingBrain />
-      <Nav />
+      {!founder && <RotatingBrain />}
+      {!founder && <Nav />}
       <main className="relative z-10 min-h-screen">
         <Outlet />
       </main>
-      <div className="relative z-10">
-        <Footer />
-      </div>
+      {!founder && (
+        <div className="relative z-10">
+          <Footer />
+        </div>
+      )}
+      <Analytics />
       <Toaster theme="dark" position="bottom-center" />
     </QueryClientProvider>
   );

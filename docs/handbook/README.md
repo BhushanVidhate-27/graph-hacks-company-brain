@@ -19,6 +19,7 @@ a relevant passage, and open its original source.
 | [Architecture and decisions](architecture.md) | Components, data flow, ownership, design decisions |
 | [API and integration guide](api.md) | Routes, authorization, agent integration |
 | [Billing and email](billing.md) | Checkout, webhooks, entitlements, recovery, delivery |
+| [Analytics and founder operations](analytics-founder.md) | Metric definitions, consent, private dashboard, MFA enrollment and operations |
 | [Operations runbook](operations.md) | Deploy, monitor, restore, roll back, respond to incidents |
 | [Security and data](security.md) | Isolation, credentials, privacy, outstanding controls |
 | [QA, releases and maintenance](maintenance.md) | Test evidence, release gates, review cadence |
