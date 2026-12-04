@@ -3,15 +3,14 @@
 The product was renamed from Helio to Mapple on 2026-12-03. Legacy technical
 identifiers are retained as described in [brand guidelines](brand-guidelines.md).
 
-Prepared 2026-12-02; updated 2026-12-03 after repository consolidation and live
-Render frontend verification.
+Prepared 2026-12-02 and updated 2026-12-04 after the hosted database cutover.
 This is the single-file handoff for product, engineering, launch and maintenance.
 It contains no production credentials or customer documents.
 
-**Current state:** the maintained frontend is deployed and verified on Render.
-The service still uses mock mode and SQLite; production database durability,
-live payment validation, signed desktop releases and Notion publication remain
-outstanding. No readiness percentage is assigned without evidence.
+The maintained frontend and founder dashboard run on Render. Hosted accounts
+and founder access use Neon PostgreSQL with pgvector. The service still uses
+mock mode for AI and graph processing. Live payment validation, signed desktop
+releases and Notion publication remain outstanding.
 
 ## Contents
 
@@ -66,7 +65,8 @@ or a claim that every pre-existing file was created during this session.
 | 24 — Repository cleanup, Dec 3 | Keep the approved frontend and remove other versions | Removed frontend/ and me/ after live verification; archived historical notes; retired duplicate assets, unused visual experiments and obsolete scripts; preserved backend/data/tests and an external recovery copy |
 | 25 — Product rename, Dec 3 | Rename Helio to Mapple | Updated the website, metadata, API/email/checkout copy, desktop artifact names and current documentation; kept existing data paths, cookies, API key prefixes, environment names, deployment URL and provider IDs compatible |
 | 26 — Analytics and founder page, Dec 3 | Add analytics features and a founder workspace | Implemented consented first-party browser events, server activation/payment milestones, real reports, mandatory founder TOTP, account search/suspension, feedback, manual costs and safe error counters; real operator enrollment remains separate |
-| 27 — Feedback and terminal setup, Dec 3 | Refine the feedback form and explain commands after enrollment generation | Added opaque responsive feedback layout, accessible category radios, draft-preserving errors and character count; added a tested Render founder settings helper and exact terminal steps. Live deployment is held to avoid losing the current ephemeral SQLite account |
+| 27 — Feedback and terminal setup, Dec 3 | Refine the feedback form and explain commands after enrollment generation | Added opaque responsive feedback layout, accessible category radios, draft preservation on error and character count. Added a Render CLI helper for founder settings |
+| 28 — Hosted database and founder activation, Dec 4 | Start fresh with a persistent database and activate founder access | Initialized Neon PostgreSQL with pgvector, recreated the founder on the enrolled user ID, and deployed the feedback update. Verified live PostgreSQL readiness, login, authenticator unlock and the founder overview |
 
 ### Preserved product choices
 
@@ -158,7 +158,7 @@ is listed separately. This is an internal inventory, not marketing copy.
 | Generated answers | Optional configured model synthesis; cited source extracts without a model key | Implementation exists; live model quality, reliability and cost require validation |
 | Embeddings | Deterministic 384-dimensional hash vectors | Locally verified; trained semantic embeddings are future work |
 | Original storage | Device files locally; scoped user-owned B2/R2 bucket in hosted mode | Provider credentials encrypted; provider I/O stubbed in tests; real bucket round trip required |
-| Canonical database | SQLite for device; PostgreSQL/pgvector for hosted application | Real disposable PostgreSQL migration/upload/retrieval/isolation check passes |
+| Canonical database | SQLite for device; Neon PostgreSQL/pgvector for hosted application | Render readiness confirms PostgreSQL. Disposable PostgreSQL migration, upload, retrieval and isolation checks pass |
 | Knowledge graph | FalkorDB projection rebuilt through a transactional SQL outbox | Real isolated graph projection check passes |
 | Pricing | Backend plan catalog and configured payment provider prices | Implemented; actual provider prices must agree with displayed prices |
 | Checkout | Stripe hosted checkout or Razorpay checkout/subscription flow | Implemented; disabled without required configuration |
@@ -169,7 +169,7 @@ is listed separately. This is an internal inventory, not marketing copy.
 | Status | Current backend readiness response | Implemented; external uptime history and alerting not configured |
 | Desktop | Local FastAPI + SQLite packaged with chosen web frontend; build workflow | Development sources/build exist; unsigned, no verified Windows release or auto-update |
 | Analytics / errors | First-party consented events, server milestones, usage/cohorts and safe 5xx counters | Implemented; no replay or external vendor; coverage/retention limits documented |
-| Founder admin | `/founder`, explicit user-ID grants, mandatory TOTP, real metrics, customer search, audited suspension, feedback and manual costs | Implemented; real operator enrollment and durable production database remain necessary |
+| Founder admin | `/founder`, explicit user-ID grants, mandatory TOTP, real metrics, customer search, audited suspension, feedback and manual costs | Live operator login and authenticator unlock verified on Neon PostgreSQL |
 | SEO | Page metadata exists in routes | Partial; verify production canonical URLs, sitemap, robots and social previews |
 | Legal / trust | Public informational pages exist | Draft content; separate final terms/refund/cookie policies and operator details need review |
 | Connectors | Existing integration APIs and adapters | Partial; advertise only individually verified connectors |
@@ -210,7 +210,7 @@ not guaranteed; set explicit operating budgets.
 | P03 | Publish billing policies | Refund, cancellation, renewal, tax/invoice and support terms match actual provider/product behavior |
 | P04 | Backups and restoration | Encrypted off-host SQL, originals and credential-key backup is restored into a spare environment and checked; recovery objectives agreed |
 | P05 | Release and rollback rehearsal | Staging migration, deploy, smoke check and compatible rollback completed; destructive schema changes have a recovery path |
-| P06 | Configure and exercise founder access | Dashboard, user-ID authorization, mandatory TOTP, real metrics and audited suspension exist; enroll the real operator and verify on durable staging/production SQL |
+| P06 | Configure and exercise founder access | Operator login and mandatory TOTP verified on Render against PostgreSQL. Production suspension and recovery exercises remain pending |
 | P07 | Account lifecycle and privacy | Email verification, account deletion/export, retention and token/session revocation are implemented and documented across SQL, originals, graph and backups |
 | P08 | Abuse and spending controls | Shared rate limiting, upload/storage quotas, inference timeouts, concurrency limits, per-account spend cap and operator AI kill switch are exercised |
 | P09 | Domain and security review | HTTPS/cookies/CSP/cross-origin controls tested on target domain; dependency/secret scans and authorization regression suite pass |
@@ -607,7 +607,7 @@ database URLs with passwords, production logs or customer documents into docs.
 | Visual behavior browser flow | Pass: original hero, shared brain, vertical upward-opening glow slider, zero-opacity pause/resume, lazy borderless ring video, context-menu prevention and reduced motion |
 | Production Compose configuration | Validates with synthetic local environment values; no public deployment performed |
 | Real payment, SMTP and bucket services | Not verified with production credentials; no actual charges/emails sent during tests |
-| Public frontend release | Verified live on Render on 2026-12-03; mock/SQLite service configuration remains |
+| Render release, Dec 4 | Revision `930d412` deployed as `dep-dc9afkh7lnhs73ddq4lg`. Verified PostgreSQL readiness and founder password plus authenticator access. AI and graph processing still use mock mode |
 | Signed desktop installer | Not released; previous unsigned local artifacts archived outside the repo |
 | GitHub CI, Dec 3 release | Backend, frontend and Linux Docker build pass for revision 42642cd; see the cleanup/release record |
 
@@ -1078,7 +1078,7 @@ free quotas, commercial terms or availability.
 | --- | --- | --- |
 | Framework | React/Next.js, SvelteKit, Remix, Tailwind, shadcn/ui | Keep React/TanStack + TypeScript + Tailwind and existing components |
 | Backend | Node.js / Workers | Keep FastAPI; avoid a rewrite solely to match generic advice |
-| Database | Supabase, PostgreSQL, Neon, PlanetScale | PostgreSQL/pgvector hosted, SQLite device, FalkorDB projection; select actual hosting separately |
+| Database | Supabase, PostgreSQL, Neon, PlanetScale | Neon PostgreSQL/pgvector for hosted data, SQLite on device, FalkorDB for graph projection |
 | Authentication | Supabase Auth, Better Auth, Clerk, Auth.js | Existing auth is implemented; assess managed identity/SSO on requirements rather than replacing it blindly |
 | Frontend/backend hosting | Cloudflare Pages/Workers, Render, Vercel | Container/Caddy deployment prepared; review selected provider reliability and commercial terms before purchase |
 | Domain / DNS / SSL | Cloudflare Registrar, Porkbun, Cloudflare | Domain ownership, DNS and real HTTPS issuance remain target-environment work |
@@ -1406,11 +1406,10 @@ owner denial, founder MFA/locking, suspension/restore, feedback, costs, all five
 dashboard sections and the existing account/brain/key/payment-state flow.
 
 The dedicated [analytics/founder runbook](handbook/analytics-founder.md) records
-setup, APIs, privacy and remaining limits. The current Render service's mock
-mode and ephemeral SQLite remain separate production blockers. Configure real
-founder enrollment and durable production SQL before relying on business data.
+setup, APIs, privacy and remaining limits. Accounts and founder analytics now
+persist in Neon PostgreSQL.
 
-### Feedback refinement and terminal setup candidate
+### Feedback refinement and terminal setup
 
 The feedback form now has an opaque background over the brain, a two-column
 desktop layout, stacked mobile layout, accessible Idea/Problem/Other radio
@@ -1427,7 +1426,10 @@ isolated API-stub tests pass; the real read-only preview also passes. This helpe
 is not for founder keys managed by environment groups. Full terminal commands
 and authenticator enrollment steps are in the runbook above.
 
-This candidate is not deployed: a fresh deployment can erase current ephemeral
-SQLite accounts and invalidate their enrolled user IDs. Preserve/migrate account
-IDs into durable PostgreSQL before releasing or activating pending founder
-settings. No live user data or founder environment values were changed here.
+The Dec 4 release deployed this feedback form alongside the switch from
+ephemeral SQLite to Neon PostgreSQL. The operator approved starting with a
+fresh database. The founder account kept its enrolled user ID and uses the
+existing authenticator enrollment. The database is on Neon's Free plan in US
+East, while the app runs in Singapore. The live checks took about 19 seconds
+for password sign-in and 16 seconds to unlock founder access. Address the
+latency and verify database restoration before onboarding paying teams.

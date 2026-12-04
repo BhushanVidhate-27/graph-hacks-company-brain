@@ -66,11 +66,11 @@ To save and verify those two settings (this does **not** deploy):
 .venv/bin/python scripts/founder_render.py --service srv-db9l2uom7kps73dq32q0 --apply
 ```
 
-**Before deploying:** the existing live instance uses ephemeral SQLite. A fresh
-deployment can erase its accounts and invalidate the enrolled user ID. Configure
-durable PostgreSQL via `DATABASE_URL` and migrate the existing accounts while
-preserving their IDs first. Keep the live instance running until that is done.
-Saving these variables alone does not activate them in the running process.
+Mapple's Render instance now uses Neon PostgreSQL via `DATABASE_URL`. The
+initial founder account was recreated with its enrolled user ID and the
+authenticator was verified against the live dashboard on 2026-12-04. For any
+future database migration, preserve user IDs so existing authenticator grants
+still match. Saving environment variables takes effect on the next deploy.
 
 Once durable storage and account migration are complete, deploy normally so
 the saved variables become active (a restart does not pick up pending settings):
@@ -82,8 +82,7 @@ open https://helio-brain.onrender.com/founder
 ```
 
 Sign in with the account whose user ID is in the enrollment file, then enter
-the code displayed by the authenticator. Real founder settings have not been
-applied automatically by the assistant. The helper uses Render's
+the code displayed by the authenticator. The helper uses Render's
 [individual environment-variable API](https://api-docs.render.com/reference/update-env-var)
 and preserves unrelated keys; it never replaces the entire environment list.
 
@@ -197,7 +196,6 @@ denied owner access, MFA unlock/lock, customer suspension/restore, feedback,
 expense create/remove and all five dashboard sections. The existing full
 account/brain/key/payment-state browser workflow also passes.
 
-Production founder grants and authenticator enrollment must be configured
-for the real operator; the repository intentionally contains no such grant or
-secret. The current Render service's mock mode and ephemeral SQLite remain
-separate launch blockers; durable production data is necessary for real metrics.
+The current operator's founder grant and authenticator key are managed in
+Render. The founder dashboard reads live account data from Neon PostgreSQL.
+AI and graph processing remain in mock mode.
