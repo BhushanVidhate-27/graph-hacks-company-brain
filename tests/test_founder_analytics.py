@@ -48,6 +48,10 @@ def unlock(client, key):
     return r
 
 
+def login(client, password="private-test-passphrase"):
+    return client.post("/api/auth/login", json={"email": "founder@example.test", "password": password})
+
+
 def event(**changes):
     return {"id": str(uuid.uuid4()), "visitor_id": str(uuid.uuid4()), "event": "landing_viewed", "path": "/", "consent": True, **changes}
 
@@ -82,6 +86,45 @@ def test_founder_requires_configured_mfa_and_cookie_is_bound_to_session(client, 
     assert client.post("/api/founder/unlock", json={"code": founder.totp(key, int(time.time()//30))}).status_code == 401
 
 
+def test_known_browser_skips_mfa_on_next_password_login(client, monkeypatch):
+    _, key = grant(client, monkeypatch)
+    unlock(client, key)
+    assert client.post("/api/auth/logout").status_code == 200
+    assert client.get("/api/founder/overview").status_code == 401
+    assert login(client).status_code == 200
+    assert client.get("/api/founder/access").json()["unlocked"] is True
+    assert client.get("/api/founder/overview").status_code == 200
+    with TestClient(main.app) as unfamiliar:
+        assert login(unfamiliar).status_code == 200
+        assert unfamiliar.get("/api/founder/overview").status_code == 403
+
+
+def test_suspicious_password_attempts_revoke_browser_trust(client, monkeypatch):
+    _, key = grant(client, monkeypatch)
+    unlock(client, key)
+    with TestClient(main.app) as other:
+        for _ in range(founder.LOGIN_RISK_THRESHOLD - 1):
+            assert login(other, "wrong-test-password").status_code == 401
+        assert client.get("/api/founder/access").json()["unlocked"] is True
+        assert login(other, "wrong-test-password").status_code == 401
+    assert client.get("/api/founder/overview").status_code == 403
+    assert client.post("/api/auth/logout").status_code == 200
+    assert login(client).status_code == 200
+    assert client.get("/api/founder/access").json()["unlocked"] is False
+    with db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) AS n FROM founder_audit WHERE action = 'login.risk_detected'").fetchone()["n"] == 1
+
+
+def test_rotating_authenticator_invalidates_remembered_browser(client, monkeypatch):
+    me, key = grant(client, monkeypatch)
+    unlock(client, key)
+    replacement = base64.b32encode(b"founder-replacement-test-secret").decode()
+    monkeypatch.setenv("HELIO_FOUNDER_TOTP_SECRETS", json.dumps({me["user"]["id"]: replacement}))
+    assert client.get("/api/founder/overview").status_code == 403
+    assert login(client).status_code == 200
+    assert client.get("/api/founder/access").json()["unlocked"] is False
+
+
 def test_mfa_failures_commit_and_lock_out_across_requests(client, monkeypatch):
     me, key = grant(client, monkeypatch)
     assert client.post("/api/founder/unlock", json={"code": "١٢٣٤٥٦"}).status_code == 422
@@ -113,12 +156,14 @@ def test_api_keys_never_reach_founder_even_with_valid_step_up(client, monkeypatc
 def test_lock_expiry_and_logout_revoke_founder_access(client, monkeypatch):
     me, key = grant(client, monkeypatch); unlock(client, key)
     with db.connect() as conn:
-        conn.execute("UPDATE founder_sessions SET expires_at = ?", ((datetime.now(timezone.utc)-timedelta(seconds=1)).isoformat(),))
+        conn.execute("UPDATE founder_trusted_browsers SET expires_at = ?", ((datetime.now(timezone.utc)-timedelta(seconds=1)).isoformat(),))
     assert client.get("/api/founder/overview").status_code == 403
     assert client.post("/api/founder/lock").status_code == 200
     assert client.get("/api/founder/access").json()["unlocked"] is False
     client.post("/api/auth/logout")
     assert client.get("/api/founder/overview").status_code == 401
+    assert login(client).status_code == 200
+    assert client.get("/api/founder/overview").status_code == 403
     with db.connect() as conn:
         assert conn.execute("SELECT COUNT(*) AS n FROM founder_sessions").fetchone()["n"] == 0
 

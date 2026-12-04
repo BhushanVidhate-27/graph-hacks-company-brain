@@ -17,6 +17,7 @@ Security choices, and why they are small on purpose:
 from __future__ import annotations
 
 import base64
+from collections.abc import Callable
 import hashlib
 import hmac
 import os
@@ -286,7 +287,9 @@ def clear_session_cookie(response: Response) -> None:
 # --------------------------------------------------------------------------- #
 
 
-def authenticate(email: str, password: str) -> dict[str, Any] | None:
+def authenticate(
+    email: str, password: str, *, on_invalid_password: Callable[[str], None] | None = None
+) -> dict[str, Any] | None:
     user = store.get_user_by_email(email)
     if user is None:
         # Run a dummy hash so a missing account and a wrong password take the
@@ -295,5 +298,7 @@ def authenticate(email: str, password: str) -> dict[str, Any] | None:
         verify_password(password, hash_password("not-a-real-password"))
         return None
     if not verify_password(password, user.get("password_hash", "")):
+        if on_invalid_password is not None:
+            on_invalid_password(user["id"])
         return None
     return user

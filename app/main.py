@@ -55,8 +55,7 @@ from app import plans as plan_service
 from app import retrieval as retrieval_service
 from app import store
 from app import usage as usage_service
-from app import analytics
-from app.founder import router as founder_router
+from app import analytics, founder
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -593,7 +592,7 @@ app.include_router(brain_router)
 app.include_router(commerce_router)
 app.include_router(account_router)
 app.include_router(analytics.router)
-app.include_router(founder_router)
+app.include_router(founder.router)
 
 # CORS.
 #
@@ -819,7 +818,7 @@ def login(req: LoginRequest, request: Request, response: Response):
             detail="Too many sign-in attempts. Try again in a few minutes.",
         )
 
-    user = auth_service.authenticate(email, req.password)
+    user = auth_service.authenticate(email, req.password, on_invalid_password=founder.record_failed_login)
     if user is None:
         auth_service.note_login_failure(request, email)
         raise HTTPException(status_code=401, detail="Invalid email or password.")
@@ -832,6 +831,7 @@ def login(req: LoginRequest, request: Request, response: Response):
     identity = auth_service.identity_for_user(user, "session")
     if identity is None:
         raise HTTPException(status_code=401, detail="This account is unavailable.")
+    founder.authorize_known_browser(request, user["id"], token)
     return auth_service.identity_payload(identity)
 
 

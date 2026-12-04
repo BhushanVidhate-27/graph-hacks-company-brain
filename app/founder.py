@@ -1,4 +1,4 @@
-"""Private founder operations: explicit user-ID grants plus session-bound TOTP.
+"""Private founder operations with explicit user grants and browser verification.
 
 An account's owner/admin role never grants platform access. Secrets stay in the
 deployment environment. Business mutations are bounded and audited separately.
@@ -21,7 +21,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from app import analytics, auth, db, store
 
 router = APIRouter(prefix="/api/founder")
-COOKIE = "mapple_founder"
+BROWSER_COOKIE = "mapple_founder_browser"
+BROWSER_DAYS = 90
+LOGIN_RISK_THRESHOLD = 3
+LOGIN_RISK_WINDOW = timedelta(minutes=15)
 
 
 def granted(user_id: str) -> bool:
@@ -32,12 +35,8 @@ def require_founder(request: Request, *, unlocked=True):
     identity = auth.require_session(auth.require_identity(request))
     if not granted(identity.user["id"]):
         raise HTTPException(403, "This page is restricted to Mapple founders.")
-    if unlocked:
-        with db.connect() as conn:
-            row = conn.execute("SELECT user_id FROM founder_sessions WHERE token_hash = ? AND session_hash = ? AND user_id = ? AND expires_at > ?",
-                (digest(request.cookies.get(COOKIE, "")), digest(request.cookies.get(auth.SESSION_COOKIE, "")), identity.user["id"], store.now_iso())).fetchone()
-        if not row:
-            raise HTTPException(403, "Unlock founder access with your authenticator.")
+    if unlocked and not browser_is_authorized(request, identity.user["id"], secret_for(identity.user["id"])):
+        raise HTTPException(403, "Verify this browser with your authenticator to open founder access.")
     return identity
 
 
@@ -52,6 +51,85 @@ def secret_for(user_id: str) -> bytes | None:
         return decoded if len(decoded) >= 20 else None
     except (ValueError, TypeError, AttributeError):
         return None
+
+
+def browser_digest(secret: bytes, token: str) -> str:
+    # Rotating the authenticator key automatically invalidates browser trust.
+    return hmac.new(secret, b"mapple-founder-browser:" + token.encode(), hashlib.sha256).hexdigest()
+
+
+def browser_is_authorized(request: Request, user_id: str, secret: bytes | None) -> bool:
+    token = request.cookies.get(BROWSER_COOKIE, "")
+    if not token or secret is None:
+        return False
+    browser_hash = browser_digest(secret, token)
+    session_hash = digest(request.cookies[auth.SESSION_COOKIE])
+    now = store.now_iso()
+    with db.connect() as conn:
+        row = conn.execute(
+            """
+            SELECT 1 FROM founder_sessions s
+            JOIN founder_trusted_browsers b ON b.user_id = s.user_id AND b.token_hash = ?
+            WHERE s.token_hash = ? AND s.session_hash = ? AND s.user_id = ?
+              AND s.expires_at > ? AND b.expires_at > ?
+            """,
+            (browser_hash, digest(browser_hash + session_hash), session_hash, user_id, now, now),
+        ).fetchone()
+    return row is not None
+
+
+def grant_browser_session(conn, user_id: str, browser_hash: str, session_token: str, now: str) -> None:
+    session_hash = digest(session_token)
+    conn.execute(
+        """
+        INSERT INTO founder_sessions (token_hash, session_hash, user_id, expires_at)
+        SELECT ?, ?, user_id, expires_at FROM founder_trusted_browsers
+        WHERE token_hash = ? AND user_id = ? AND expires_at > ?
+        ON CONFLICT (token_hash) DO NOTHING
+        """,
+        (digest(browser_hash + session_hash), session_hash, browser_hash, user_id, now),
+    )
+
+
+def authorize_known_browser(request: Request, user_id: str, session_token: str) -> None:
+    token = request.cookies.get(BROWSER_COOKIE, "")
+    if not token or not granted(user_id):
+        return
+    secret = secret_for(user_id)
+    if secret is not None:
+        with db.connect() as conn:
+            grant_browser_session(conn, user_id, browser_digest(secret, token), session_token, store.now_iso())
+
+
+def revoke_browser_trust(conn, user_id: str) -> None:
+    conn.execute("DELETE FROM founder_trusted_browsers WHERE user_id = ?", (user_id,))
+    conn.execute("DELETE FROM founder_sessions WHERE user_id = ?", (user_id,))
+
+
+def record_failed_login(user_id: str) -> None:
+    if not granted(user_id):
+        return
+    now = datetime.now(timezone.utc)
+    end = (now + LOGIN_RISK_WINDOW).isoformat(timespec="seconds")
+    with db.connect() as conn:
+        row = conn.execute(
+            """
+            INSERT INTO founder_login_risk (user_id, failures, window_ends_at)
+            VALUES (?, 1, ?)
+            ON CONFLICT (user_id) DO UPDATE SET
+                failures = CASE WHEN founder_login_risk.window_ends_at <= ?
+                    THEN 1 ELSE founder_login_risk.failures + 1 END,
+                window_ends_at = CASE WHEN founder_login_risk.window_ends_at <= ?
+                    THEN excluded.window_ends_at ELSE founder_login_risk.window_ends_at END
+            RETURNING failures
+            """,
+            (user_id, end, now.isoformat(timespec="seconds"), now.isoformat(timespec="seconds")),
+        ).fetchone()
+        if row["failures"] >= LOGIN_RISK_THRESHOLD:
+            revoke_browser_trust(conn, user_id)
+        if row["failures"] == LOGIN_RISK_THRESHOLD:
+            conn.execute("INSERT INTO founder_audit (id, actor, action, created_at) VALUES (?, ?, ?, ?)",
+                         (store.new_id("fa"), user_id, "login.risk_detected", now.isoformat(timespec="seconds")))
 
 
 def totp(secret: bytes, counter: int) -> str:
@@ -73,12 +151,9 @@ def audit(identity, action: str, target="", conn=None):
 @router.get("/access")
 def access(request: Request):
     identity = require_founder(request, unlocked=False)
-    try:
-        require_founder(request)
-        unlocked = True
-    except HTTPException:
-        unlocked = False
-    return {"unlocked": unlocked, "mfa_configured": secret_for(identity.user["id"]) is not None}
+    user_id = identity.user["id"]
+    secret = secret_for(user_id)
+    return {"unlocked": browser_is_authorized(request, user_id, secret), "mfa_configured": secret is not None}
 
 
 class Unlock(BaseModel):
@@ -111,23 +186,45 @@ def unlock(req: Unlock, request: Request, response: Response):
         else:
             conn.execute("UPDATE founder_mfa SET last_counter = ?, failures = 0, locked_until = NULL WHERE user_id = ?", (match, user_id))
             token = secrets.token_urlsafe(32)
-            conn.execute("DELETE FROM founder_sessions WHERE user_id = ? OR expires_at <= ?", (user_id, now))
-            conn.execute("INSERT INTO founder_sessions (token_hash, session_hash, user_id, expires_at) VALUES (?, ?, ?, ?)",
-                (digest(token), digest(request.cookies[auth.SESSION_COOKIE]), user_id, (datetime.now(timezone.utc)+timedelta(minutes=15)).isoformat(timespec="seconds")))
+            browser_hash = browser_digest(secret, token)
+            expires = (datetime.now(timezone.utc) + timedelta(days=BROWSER_DAYS)).isoformat(timespec="seconds")
+            conn.execute("DELETE FROM founder_login_risk WHERE user_id = ?", (user_id,))
+            conn.execute("DELETE FROM founder_trusted_browsers WHERE expires_at <= ?", (now,))
+            prior = request.cookies.get(BROWSER_COOKIE, "")
+            if prior:
+                conn.execute("DELETE FROM founder_trusted_browsers WHERE token_hash = ? AND user_id = ?",
+                             (browser_digest(secret, prior), user_id))
+            conn.execute("DELETE FROM founder_sessions WHERE expires_at <= ? OR session_hash = ?",
+                         (now, digest(request.cookies[auth.SESSION_COOKIE])))
+            conn.execute("INSERT INTO founder_trusted_browsers (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
+                         (browser_hash, user_id, expires))
+            grant_browser_session(conn, user_id, browser_hash, request.cookies[auth.SESSION_COOKIE], now)
             audit(identity, "mfa.unlocked", conn=conn)
     # Commit failed attempts before returning an error; don't roll back lockouts.
     if invalid:
         raise HTTPException(401, "That code is invalid or was already used. Use the next authenticator code.")
-    response.set_cookie(COOKIE, token, max_age=900, httponly=True, secure=auth.cookie_secure(request), samesite="strict", path="/api/founder")
+    response.set_cookie(BROWSER_COOKIE, token, max_age=BROWSER_DAYS * 86400,
+                        httponly=True, secure=auth.cookie_secure(request), samesite="strict", path="/api")
     return {"ok": True}
 
 
 @router.post("/lock")
 def lock(request: Request, response: Response):
     identity = require_founder(request, unlocked=False)
-    with db.connect() as conn:
-        conn.execute("DELETE FROM founder_sessions WHERE user_id = ?", (identity.user["id"],))
-    response.delete_cookie(COOKIE, path="/api/founder")
+    user_id = identity.user["id"]
+    secret = secret_for(user_id)
+    token = request.cookies.get(BROWSER_COOKIE, "")
+    if token and secret is not None:
+        with db.connect() as conn:
+            browser_hash = browser_digest(secret, token)
+            session_hash = digest(request.cookies[auth.SESSION_COOKIE])
+            conn.execute("DELETE FROM founder_trusted_browsers WHERE token_hash = ? AND user_id = ?",
+                         (browser_hash, user_id))
+            conn.execute("DELETE FROM founder_sessions WHERE token_hash = ? AND user_id = ?",
+                         (digest(browser_hash + session_hash), user_id))
+            audit(identity, "mfa.locked", conn=conn)
+    response.delete_cookie(BROWSER_COOKIE, path="/api", httponly=True,
+                           secure=auth.cookie_secure(request), samesite="strict")
     return {"ok": True}
 
 

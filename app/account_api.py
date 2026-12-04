@@ -7,7 +7,7 @@ import secrets
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
-from app import auth, db, mailer, plans, store
+from app import auth, db, founder, mailer, plans, store
 
 router = APIRouter(prefix="/api")
 ROLE_OPTIONS = {"admin", "editor", "reader", "billing", "validator", "contributor"}
@@ -129,6 +129,7 @@ def reset(req: ResetRequest, request: Request, response: Response):
         if used.rowcount != 1:
             raise HTTPException(400, "This reset link has already been used.")
         conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, token["user_id"]))
+        founder.revoke_browser_trust(conn, token["user_id"])
         conn.execute("DELETE FROM sessions WHERE user_id = ?", (token["user_id"],))
         conn.execute("UPDATE account_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL", (now, token["user_id"]))
     auth.clear_session_cookie(response)

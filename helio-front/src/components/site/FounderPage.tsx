@@ -190,7 +190,7 @@ export function FounderPage() {
             onClick={() => void mutate("/api/founder/lock", {})}
           >
             <LockKeyhole size={16} />
-            Lock access
+            Forget this browser
           </button>
         )}
       </div>
@@ -227,8 +227,10 @@ export function FounderPage() {
       ) : !unlocked ? (
         <section className="founder-unlock form-panel">
           <LockKeyhole size={22} />
-          <h2>Unlock founder access</h2>
-          <p className="form-help">Use your authenticator. Access locks after 15 minutes.</p>
+          <h2>Verify this browser</h2>
+          <p className="form-help">
+            Enter your authenticator code to open the dashboard and recognize this browser on future sign-ins.
+          </p>
           {!access.data?.mfa_configured ? (
             <p className="notice">
               Your authenticator is not configured. Ask the deployment operator to finish founder

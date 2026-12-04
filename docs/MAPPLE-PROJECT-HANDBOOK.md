@@ -67,6 +67,7 @@ or a claim that every pre-existing file was created during this session.
 | 26 — Analytics and founder page, Dec 3 | Add analytics features and a founder workspace | Implemented consented first-party browser events, server activation/payment milestones, real reports, mandatory founder TOTP, account search/suspension, feedback, manual costs and safe error counters; real operator enrollment remains separate |
 | 27 — Feedback and terminal setup, Dec 3 | Refine the feedback form and explain commands after enrollment generation | Added opaque responsive feedback layout, accessible category radios, draft preservation on error and character count. Added a Render CLI helper for founder settings |
 | 28 — Hosted database and founder activation, Dec 4 | Start fresh with a persistent database and activate founder access | Initialized Neon PostgreSQL with pgvector, recreated the founder on the enrolled user ID, and deployed the feedback update. Verified live PostgreSQL readiness, login, authenticator unlock and the founder overview |
+| 29 — Founder browser verification, Dec 4 | Ask for an authenticator code only when browser trust is missing or revoked | Recognize verified browsers for up to 90 days. Revoke browser trust after repeated failed passwords or a password reset and keep the founder grant tied to the signed-in session |
 
 ### Preserved product choices
 
@@ -169,7 +170,7 @@ is listed separately. This is an internal inventory, not marketing copy.
 | Status | Current backend readiness response | Implemented; external uptime history and alerting not configured |
 | Desktop | Local FastAPI + SQLite packaged with chosen web frontend; build workflow | Development sources/build exist; unsigned, no verified Windows release or auto-update |
 | Analytics / errors | First-party consented events, server milestones, usage/cohorts and safe 5xx counters | Implemented; no replay or external vendor; coverage/retention limits documented |
-| Founder admin | `/founder`, explicit user-ID grants, mandatory TOTP, real metrics, customer search, audited suspension, feedback and manual costs | Live operator login and authenticator unlock verified on Neon PostgreSQL |
+| Founder admin | `/founder`, explicit user-ID grants, TOTP on unrecognized or revoked browsers, real metrics, customer search, audited suspension, feedback and manual costs | Live operator login and authenticator unlock verified on Neon PostgreSQL |
 | SEO | Page metadata exists in routes | Partial; verify production canonical URLs, sitemap, robots and social previews |
 | Legal / trust | Public informational pages exist | Draft content; separate final terms/refund/cookie policies and operator details need review |
 | Connectors | Existing integration APIs and adapters | Partial; advertise only individually verified connectors |
@@ -210,7 +211,7 @@ not guaranteed; set explicit operating budgets.
 | P03 | Publish billing policies | Refund, cancellation, renewal, tax/invoice and support terms match actual provider/product behavior |
 | P04 | Backups and restoration | Encrypted off-host SQL, originals and credential-key backup is restored into a spare environment and checked; recovery objectives agreed |
 | P05 | Release and rollback rehearsal | Staging migration, deploy, smoke check and compatible rollback completed; destructive schema changes have a recovery path |
-| P06 | Configure and exercise founder access | Operator login and mandatory TOTP verified on Render against PostgreSQL. Production suspension and recovery exercises remain pending |
+| P06 | Configure and exercise founder access | Operator login and authenticator verified on Render against PostgreSQL. Production suspension and recovery exercises remain pending |
 | P07 | Account lifecycle and privacy | Email verification, account deletion/export, retention and token/session revocation are implemented and documented across SQL, originals, graph and backups |
 | P08 | Abuse and spending controls | Shared rate limiting, upload/storage quotas, inference timeouts, concurrency limits, per-account spend cap and operator AI kill switch are exercised |
 | P09 | Domain and security review | HTTPS/cookies/CSP/cross-origin controls tested on target domain; dependency/secret scans and authorization regression suite pass |
@@ -1054,9 +1055,9 @@ paid example is illustrative and is not Mapple customer data.
 
 ### 3. Founder/admin dashboard
 
-The private dashboard is implemented with user-ID grants, mandatory TOTP and
-audited account controls. Real operator enrollment remains necessary. The
-original desired scope below includes future financial/ingestion/feature controls:
+The private dashboard uses user-ID grants, browser verification with TOTP and
+audited account controls. Future scope includes financial, ingestion and
+feature controls:
 
 - User/account management, subscription state and an audited suspension workflow.
 - Active accounts, successful activation and core-feature usage.
@@ -1372,12 +1373,13 @@ secret storage. Merge existing founders rather than replacing their values.
 Never commit or share the enrollment file/URI/secrets. No founder identity or
 MFA secret is embedded in this handbook or the source.
 
-Mandatory six-digit TOTP uses 30-second periods and one adjacent time step.
-Codes cannot be reused; five failed attempts lock verification for 15 minutes.
-Unlocked access also expires after 15 minutes and is tied to the exact signed-in
-session. Cookies are HttpOnly, with SameSite Strict for founder access. Missing
-configuration fails closed. Locking/sign-out or removal of the grant denies
-access; lost authenticators require operator rotation and session revocation.
+Six-digit TOTP uses 30-second periods and one adjacent time step. Codes cannot
+be reused. Five failed codes lock verification for 15 minutes. A verified
+browser is remembered for up to 90 days. Founder access still requires a valid
+password session with a grant bound to the browser that authorized it. A new
+browser, three failed password attempts within 15 minutes, a password reset,
+authenticator rotation, or using **Forget this browser** requires verification.
+See the [founder runbook](handbook/analytics-founder.md) for operator recovery.
 Suspension signs out account members and denies existing API keys while
 suspended; restore re-enables unrevoked keys but does not recreate sessions.
 Billing is unaffected. Founder accounts cannot be suspended through this page.

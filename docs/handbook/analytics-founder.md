@@ -86,18 +86,25 @@ the code displayed by the authenticator. The helper uses Render's
 [individual environment-variable API](https://api-docs.render.com/reference/update-env-var)
 and preserves unrelated keys; it never replaces the entire environment list.
 
-Founder access expires after 15 minutes and is bound to the exact ordinary
-session. Codes cannot be reused. Five failed codes lock further attempts for
-15 minutes; counters and lockouts live in SQL. Missing configuration fails
-closed in every environment. Locking, signing out, revoking the user-ID grant
-or suspending the account denies access. Both cookies are HttpOnly; the founder
-cookie uses SameSite Strict and `/api/founder`. HTTPS controls its Secure flag.
+The first visit on each browser requires the authenticator. A successful
+challenge remembers that browser for up to 90 days and authorizes the current
+session. A new password login on a remembered browser can open founder access
+without another code. Signing out ends the current session. **Forget this
+browser** removes its trust. Three failed passwords within 15 minutes revoke
+trust across the founder's browsers and record a security event in the founder
+audit table. Resetting the password or rotating the authenticator also
+invalidates browser trust.
+
+Codes cannot be reused. Five failed codes block further attempts for 15
+minutes. Access requires the founder allowlist and a configured authenticator.
+The browser token uses an HttpOnly, SameSite Strict cookie scoped to `/api`
+and is Secure over HTTPS. PostgreSQL stores a digest of the token.
 
 Store enrollment in an appropriate private vault; remove the temporary file
 after enrollment. If an authenticator is lost, a deployment operator rotates
-that user's secret and deletes their `founder_sessions` rows. Remove the user
-ID from the allowlist to revoke access immediately. No self-service recovery
-or shared default secret exists.
+that user's secret. This invalidates the old browser grants. To permanently
+revoke founder privileges, remove the allowlist entry and delete the user's
+`founder_trusted_browsers` and `founder_sessions` rows.
 
 ## What the page provides
 

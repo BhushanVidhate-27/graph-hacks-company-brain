@@ -1442,6 +1442,17 @@ CREATE TABLE IF NOT EXISTS founder_sessions (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS founder_trusted_browsers (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_founder_browsers_user ON founder_trusted_browsers(user_id);
+CREATE TABLE IF NOT EXISTS founder_login_risk (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    failures INTEGER NOT NULL,
+    window_ends_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS founder_audit (
     id TEXT PRIMARY KEY,
     actor TEXT NOT NULL,

@@ -73,6 +73,14 @@ def main():
                     assert overview.json()["summary"]["active_users"] == 1
                     assert client.get("/api/founder/accounts?search=pg%40").json()["total"] == 1
                     assert client.post("/api/founder/expenses", json={"category": "hosting", "amount_minor": 100, "currency": "INR", "month": "2026-12"}).status_code == 200
+                    login = {"email": "pg@example.test", "password": "local-verification-only"}
+                    assert client.post("/api/auth/logout").status_code == 200
+                    assert client.post("/api/auth/login", json=login).status_code == 200
+                    assert client.get("/api/founder/access").json()["unlocked"] is True
+                    wrong_login = {**login, "password": "incorrect-verification-only"}
+                    for _ in range(founder.LOGIN_RISK_THRESHOLD):
+                        assert client.post("/api/auth/login", json=wrong_login).status_code == 401
+                    assert client.get("/api/founder/overview").status_code == 403
                     projection = graph_sync.process_pending(100)
                     assert projection["processed"] > 0 and projection["failed"] == 0, projection
                     print("PostgreSQL/pgvector migrations, isolation, retrieval, keys, founder MFA/analytics and graph projection passed.")
